@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>饼干点击器</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+    background:#1a120b; color:#f0e0c8; min-height:100vh; overflow:hidden;
+  }
+  #game { display:flex; height:100vh; }
+
+  /* ---------- 左侧：主区域 ---------- */
+  #main { flex:1; display:flex; flex-direction:column; position:relative; background:radial-gradient(ellipse at center, #2b1d12 0%, #1a120b 70%); overflow:hidden; }
+  #topArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+  #cookieName { font-size:22px; letter-spacing:4px; opacity:.7; margin-bottom:6px; }
+  #cookies { font-size:42px; font-weight:bold; color:#ffd97a; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #cps { font-size:14px; opacity:.65; margin-top:4px; }
+  #bigCookie {
+    width:280px; height:280px; margin-top:40px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e8b870 0%, #c98a3e 45%, #9c5f22 80%, #7a4718 100%);
+    box-shadow:0 0 60px rgba(255,190,90,.35), inset 0 -12px 30px rgba(0,0,0,.35);
+    cursor:pointer; position:relative; user-select:none; transition:transform .08s;
+    border:none;
+  }
+  #bigCookie:active { transform:scale(.94); }
+  #bigCookie .chip { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #5a3418, #3a1f0c); box-shadow:inset 0 2px 3px rgba(0,0,0,.5); }
+  .float-num { position:absolute; pointer-events:none; font-weight:bold; color:#ffe8a8; animation:floatUp 1s ease-out forwards; font-size:18px; text-shadow:0 1px 4px #000; }
+  @keyframes floatUp { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-80px); } }
+
+  /* ---------- 饼干小镇场景 ---------- */
+  /* ---------- 饼干小镇场景 ---------- */
+  #scene {
+    height:250px; flex-shrink:0; position:relative; border-top:2px solid #5a3a1c;
+    background:linear-gradient(#1f1409 0%, #2b1d12 100%);
+    display:flex; align-items:flex-start; gap:12px; padding:34px 14px 10px; overflow-x:auto; overflow-y:hidden;
+  }
+  #scene::-webkit-scrollbar { height:8px; }
+  #scene::-webkit-scrollbar-thumb { background:#5a3a1c; border-radius:4px; }
+  #sceneTitle { position:absolute; top:8px; left:16px; font-size:12px; letter-spacing:3px; opacity:.5; }
+  #sceneHint { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); font-size:13px; opacity:.35; pointer-events:none; }
+  .plot {
+    width:210px; height:206px; flex-shrink:0; position:relative; border-radius:12px; overflow:hidden;
+    border:2px solid #5a3a1c; box-shadow:0 4px 14px rgba(0,0,0,.45);
+    background:linear-gradient(#3b2a16 0%, #4a3218 85%);
+  }
+  .plot:hover { border-color:#8a5a20; }
+  .plot svg { width:100%; height:100%; display:block; }
+  .plot .plabel {
+    position:absolute; bottom:4px; left:6px; font-size:11px; color:#ffd97a;
+    background:rgba(0,0,0,.6); padding:2px 8px; border-radius:10px; white-space:nowrap;
+  }
+  @keyframes gmBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  .gm { animation:gmBob 2.6s ease-in-out infinite; }
+  @keyframes rise {
+    0% { opacity:0; transform:translateY(0) scale(.5); }
+    30% { opacity:.8; }
+    100% { opacity:0; transform:translateY(-32px) scale(1.7); }
+  }
+  .smoke { animation:rise 2.4s linear infinite; }
+  @keyframes glowPulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+  .glow { animation:glowPulse 1.8s ease-in-out infinite; }
+  @keyframes softPulse { 0%,100% { opacity:.7; transform:scale(1); } 50% { opacity:1; transform:scale(1.04); } }
+  .pulse { transform-box:fill-box; transform-origin:center; animation:softPulse 2s ease-in-out infinite; }
+  @keyframes flick {
+    0%,100% { transform:scaleY(1); }
+    50% { transform:scaleY(.55) scaleX(1.25); }
+  }
+  .flame { transform-box:fill-box; transform-origin:top center; animation:flick .22s ease-in-out infinite; }
+  @keyframes bubbleUp {
+    0% { opacity:0; transform:translateY(0); }
+    30% { opacity:1; }
+    100% { opacity:0; transform:translateY(-11px); }
+  }
+  .bubble { animation:bubbleUp 1.6s linear infinite; }
+  @keyframes blinkQ { 0%,100% { opacity:.25; } 50% { opacity:.85; } }
+  .blink { animation:blinkQ 1.6s ease-in-out infinite; }
+  @media (max-height: 760px) {
+    #scene { height:190px; padding-top:30px; }
+    .plot { width:170px; height:156px; }
+    #bigCookie { width:220px; height:220px; margin-top:20px; }
+  }
+
+  #goldenCookie {
+    position:absolute; width:70px; height:70px; border-radius:50%; cursor:pointer;
+    background:radial-gradient(circle at 35% 30%, #fff4c0, #ffd23e 50%, #d49a00);
+    box-shadow:0 0 40px rgba(255,220,100,.9), 0 0 80px rgba(255,200,0,.5);
+    animation:goldPulse 1s infinite alternate; z-index:5; border:none;
+  }
+  @keyframes goldPulse { from { transform:scale(1); } to { transform:scale(1.12); } }
+
+  #buffBar { position:absolute; top:16px; left:16px; display:flex; flex-direction:column; gap:6px; }
+  .buff { background:rgba(0,0,0,.5); border:1px solid #ffd23e; border-radius:8px; padding:6px 12px; font-size:13px; color:#ffe27a; }
+  .buff .bar { height:4px; background:#ffd23e; margin-top:4px; border-radius:2px; }
+
+  #toast { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.8); border:1px solid #c98a3e; padding:10px 20px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
+  #toast.show { opacity:1; }
+
+  /* ---------- 右侧：商店 ---------- */
+  #store { width:420px; background:#241a10; border-left:3px solid #5a3a1c; display:flex; flex-direction:column; }
+  #store h2 { padding:14px 18px 8px; font-size:18px; color:#ffd97a; }
+  #buyMode { display:flex; gap:6px; padding:0 18px 10px; }
+  #buyMode button { flex:1; background:#3a2814; border:1px solid #6b4520; color:#e8d0a8; padding:6px; border-radius:6px; cursor:pointer; font-size:13px; }
+  #buyMode button.on { background:#8a5a20; color:#fff; border-color:#ffd97a; }
+  .panel-title { padding:6px 18px; font-size:13px; opacity:.6; letter-spacing:2px; }
+  #upgrades { display:flex; flex-direction:column; gap:5px; padding:0 14px 10px; max-height:200px; overflow-y:auto; }
+  .upgrade {
+    display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; cursor:pointer;
+    background:linear-gradient(90deg, #4e351a, #2e1e0d); border:1px solid #6b4520; transition:border-color .15s, transform .1s;
+  }
+  .upgrade:hover { border-color:#ffd97a; transform:translateX(2px); }
+  .upgrade.cant { filter:grayscale(.8) brightness(.55); cursor:default; }
+  .upgrade.cant:hover { border-color:#6b4520; transform:none; }
+  .upgrade .uIcon { font-size:24px; width:32px; text-align:center; flex-shrink:0; }
+  .upgrade .uBody { flex:1; min-width:0; }
+  .upgrade .uName { font-size:13px; font-weight:bold; color:#ffe0a0; }
+  .upgrade .uDesc { font-size:11px; opacity:.7; margin-top:1px; }
+  .upgrade .uCost { font-size:12px; color:#8fd48f; white-space:nowrap; flex-shrink:0; }
+  .upgrade .uCost.no { color:#e07070; }
+
+  #buildings { flex:1; overflow-y:auto; padding:0 12px 12px; }
+  .building {
+    display:flex; align-items:center; gap:12px; padding:10px 12px; margin-bottom:6px; border-radius:10px; cursor:pointer;
+    background:#2e2012; border:1px solid #4a3218; transition:background .15s;
+  }
+  .building:hover { background:#3d2a17; }
+  .building.cant { opacity:.45; cursor:default; }
+  .building.cant:hover { background:#2e2012; }
+  .building .icon { font-size:34px; width:44px; text-align:center; }
+  .building .info { flex:1; }
+  .building .info .name { font-size:15px; font-weight:bold; }
+  .building .info .desc { font-size:12px; opacity:.6; }
+  .building .info .own { font-size:13px; color:#ffd97a; }
+  .building .right { text-align:right; }
+  .building .right .cost { font-size:14px; color:#8fd48f; }
+  .building .right .cost.no { color:#e07070; }
+  .building .right .cpsEach { font-size:11px; opacity:.55; }
+  .building.hidden { display:none; }
+
+  #footer { padding:10px 18px; font-size:12px; opacity:.55; display:flex; justify-content:space-between; border-top:1px solid #3a2814; }
+  #footer button { background:none; border:1px solid #5a3a1c; color:#c8a878; padding:4px 10px; border-radius:5px; cursor:pointer; font-size:12px; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="main">
+    <div id="buffBar"></div>
+    <div id="topArea">
+      <div id="cookieName">点击饼干！</div>
+      <div id="cookies">0 块饼干</div>
+      <div id="cps">每秒 0 块</div>
+      <button id="bigCookie" aria-label="大饼干"></button>
+    </div>
+    <div id="scene">
+      <div id="sceneTitle">饼干小镇</div>
+      <div id="sceneHint">购买建筑后，小镇会热闹起来</div>
+    </div>
+  </div>
+  <div id="store">
+    <h2>饼干商店</h2>
+    <div id="buyMode">
+      <button data-n="1" class="on">×1</button>
+      <button data-n="10">×10</button>
+      <button data-n="100">×100</button>
+    </div>
+    <div class="panel-title">升级</div>
+    <div id="upgrades"></div>
+    <div class="panel-title">建筑</div>
+    <div id="buildings"></div>
+    <div id="footer">
+      <span id="achCount">成就 0/0</span>
+      <span>
+        <button id="saveBtn">存档</button>
+        <button id="wipeBtn">重置</button>
+      </span>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const BUILDINGS = [
+    { id:'cursor',  name:'光标',       icon:'🖱️', desc:'自动点击饼干',           cost:15,      cps:0.1 },
+    { id:'grandma', name:'老奶奶',     icon:'👵', desc:'慈祥的老奶奶为你烤饼干',   cost:100,     cps:1 },
+    { id:'farm',    name:'饼干农场',   icon:'🌾', desc:'种植饱满的饼干麦子',       cost:1100,    cps:8 },
+    { id:'factory', name:'饼干工厂',   icon:'🏭', desc:'流水线量产饼干',           cost:12000,   cps:47 },
+    { id:'mine',    name:'饼干矿井',   icon:'⛏️', desc:'从地底挖出饼干矿石',       cost:130000,  cps:260 },
+    { id:'bank',    name:'饼干银行',   icon:'🏦', desc:'让饼干自己生利息',         cost:1.4e6,   cps:1400 },
+    { id:'temple',  name:'古老神庙',   icon:'🏛️', desc:'向饼干之神献上祈祷',       cost:20e6,    cps:7800 },
+    { id:'tower',   name:'魔法塔',     icon:'🗼', desc:'女巫们召唤天上掉的饼干',   cost:330e6,   cps:44000 },
+    { id:'rocket',  name:'火箭发射场', icon:'🚀', desc:'飞到月球上采饼干',         cost:5.1e9,   cps:260000 },
+    { id:'lab',     name:'炼金实验室', icon:'⚗️', desc:'把黄金炼化成饼干',         cost:75e9,    cps:1.6e6 },
+    { id:'portal',  name:'异次元门',   icon:'🌀', desc:'通往饼干宇宙的入口',     cost:1e12,    cps:10e6 },
+    { id:'time',    name:'时间机',     icon:'⏳', desc:'把饼干从过去带回来',       cost:14e12,   cps:65e6 },
+    { id:'cosmic',  name:'宇宙引擎',   icon:'🌌', desc:'用恒星的核心烤饼干',       cost:170e12,  cps:430e6 },
+    { id:'quantum', name:'量子烤炉',   icon:'⚛️', desc:'同时烤出所有可能的饼干',   cost:2.1e15,  cps:2.9e9 },
+  ];
+
+  const TIER_OWNED = [1, 5, 25, 50, 100, 150, 200];
+  const TIER_COST  = [10, 50, 500, 5000, 50000, 500000, 5000000];
+  const TIER_ICON  = ['🔹','🔷','💠','✨','🌟','💫','👑'];
+  const TIER_NAME  = ['初级','进阶','高级','精英','大师','传说','神话'];
+
+  const UPGRADES = [];
+  for (const b of BUILDINGS) {
+    TIER_OWNED.forEach((need, i) => {
+      UPGRADES.push({
+        id:`${b.id}_${i}`, type:'building', target:b.id,
+        name:`${TIER_NAME[i]}${b.name}`,
+        desc:`${b.name}的产量翻倍`,
+        icon:TIER_ICON[i],
+        cost:Math.round(b.cost * TIER_COST[i]),
+        req:s => (s.owned[b.id]||0) >= need,
+      });
+    });
+  }
+
+  const CLICK_UP = [
+    [100, '柔软的手指', '点击产量 ×2'],
+    [500, '强壮的前臂', '点击产量 ×2'],
+    [10000, '钛合金鼠标', '点击产量 ×2'],
+    [100000, '激光指针', '点击产量 ×2'],
+    [1e6, '量子鼠标', '点击产量 ×2'],
+    [1e8, '机械义肢', '点击产量 ×2'],
+    [1e10, '神之手', '点击产量 ×2'],
+    [1e13, '宇宙之指', '点击产量 ×2'],
+  ];
+  CLICK_UP.forEach((u, i) => UPGRADES.push({ id:`click_${i}`, type:'click', name:u[1], desc:u[2], icon:'👆', cost:u[0], req:() => true }));
+
+  const CLICK_CPS = [
+    [5e5, '饼干感应', '点击额外获得每秒产量的 1%'],
+    [5e7, '饼干共鸣', '点击额外获得每秒产量的 1%'],
+    [5e9, '饼干同调', '点击额外获得每秒产量的 1%'],
+    [5e12, '饼干合一', '点击额外获得每秒产量的 1%'],
+    [5e15, '饼干飞升', '点击额外获得每秒产量的 1%'],
+  ];
+  CLICK_CPS.forEach((u, i) => UPGRADES.push({ id:`clickcps_${i}`, type:'clickcps', name:u[1], desc:u[2], icon:'⚡', cost:u[0], req:() => true }));
+
+  const GLOBAL_UP = [
+    [5e4, '饼干手套', '全部产量 +5%', '🧤'],
+    [5e6, '幸运四叶草', '全部产量 +5%', '🍀'],
+    [5e8, '饼干护符', '全部产量 +5%', '🔮'],
+    [5e10, '恒星祝福', '全部产量 +10%', '☀️'],
+    [5e13, '银河香料', '全部产量 +10%', '✴️'],
+    [5e16, '时空秘方', '全部产量 +15%', '⏰'],
+    [5e19, '宇宙酵母', '全部产量 +20%', '🪐'],
+    [5e22, '奇点之味', '全部产量 +25%', '🕳️'],
+  ];
+  GLOBAL_UP.forEach((u, i) => UPGRADES.push({ id:`global_${i}`, type:'global', mult:(u[2].includes('25%')?0.25:u[2].includes('20%')?0.2:u[2].includes('15%')?0.15:u[2].includes('10%')?0.1:0.05), name:u[1], desc:u[2], icon:u[3], cost:u[0], req:() => true }));
+
+  const ACHIEVEMENTS = [
+    { id:'bake1',    name:'新手烘焙',    desc:'累计烘焙 100 块饼干',        check:s => s.baked >= 100 },
+    { id:'bake2',    name:'小有名气',    desc:'累计烘焙 10,000 块',         check:s => s.baked >= 1e4 },
+    { id:'bake3',    name:'饼干大亨',    desc:'累计烘焙 100 万块',          check:s => s.baked >= 1e6 },
+    { id:'bake4',    name:'饼干帝国',    desc:'累计烘焙 10 亿块',           check:s => s.baked >= 1e9 },
+    { id:'bake5',    name:'饼干之神',    desc:'累计烘焙 1 万亿块',          check:s => s.baked >= 1e12 },
+    { id:'click1',   name:'手速惊人',    desc:'点击 1,000 次',              check:s => s.clicks >= 1000 },
+    { id:'click2',   name:'点击狂魔',    desc:'点击 10,000 次',             check:s => s.clicks >= 10000 },
+    { id:'b_all',    name:'全套家当',    desc:'每种建筑至少拥有 1 座',      check:s => BUILDINGS.every(b => (s.owned[b.id]||0) >= 1) },
+    { id:'b_200',    name:'光标军团',    desc:'拥有 200 个光标',            check:s => (s.owned.cursor||0) >= 200 },
+    { id:'cps1',     name:'自动化起步',  desc:'每秒产量达到 100',           check:s => s.cps >= 100 },
+    { id:'cps2',     name:'流水线大师',  desc:'每秒产量达到 10,000',        check:s => s.cps >= 1e4 },
+    { id:'cps3',     name:'饼干风暴',    desc:'每秒产量达到 100 万',        check:s => s.cps >= 1e6 },
+    { id:'gold1',    name:'金色机缘',    desc:'点击 1 个金饼干',            check:s => s.golden >= 1 },
+    { id:'gold10',   name:'黄金猎手',    desc:'点击 10 个金饼干',           check:s => s.golden >= 10 },
+    { id:'up50',     name:'改造专家',    desc:'购买 50 项升级',             check:s => s.upgrades.length >= 50 },
+    { id:'up100',    name:'全面强化',    desc:'购买 100 项升级',            check:s => s.upgrades.length >= 100 },
+  ];
+
+  const SAVE_KEY = 'cookieClickerSave_v1';
+
+  const fmt = n => {
+    if (n < 1000) return n < 10 ? (Math.round(n*10)/10).toString() : Math.floor(n).toString();
+    const units = ['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+    let u = -1;
+    while (n >= 1000 && u < units.length - 1) { n /= 1000; u++; }
+    if (n >= 1000) return n.toExponential(2);
+    return (n >= 100 ? Math.floor(n) : n.toFixed(1)) + units[u];
+  };
+
+  const $ = id => document.getElementById(id);
+
+  let state = null;
+  function freshState() {
+    return { cookies:0, baked:0, clicks:0, golden:0, cps:0, owned:{}, upgrades:[], achievements:[], lastSave:Date.now() };
+  }
+
+  state = freshState();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      state = Object.assign(freshState(), d);
+    }
+  } catch(e) {}
+
+  const bigCookie = $('bigCookie');
+  (function addChips(){
+    const chips = [[25,22,15],[62,15,12],[78,45,17],[40,55,20],[15,60,12],[55,78,15],[80,80,11],[30,85,13]];
+    for (const [x,y,r] of chips) {
+      const c = document.createElement('div');
+      c.className = 'chip';
+      c.style.cssText = `left:${x}%;top:${y}%;width:${r}%;height:${r}%;`;
+      bigCookie.appendChild(c);
+    }
+  })();
+
+  function buildingCps(b) {
+    let mult = 1;
+    for (const up of UPGRADES) {
+      if (up.type === 'building' && up.target === b.id && state.upgrades.includes(up.id)) mult *= 2;
+    }
+    for (const up of UPGRADES) {
+      if (up.type === 'global' && state.upgrades.includes(up.id)) mult += up.mult;
+    }
+    return b.cps * mult;
+  }
+
+  function calcCps() {
+    let total = 0;
+    for (const b of BUILDINGS) total += (state.owned[b.id]||0) * buildingCps(b);
+    let buff = 1;
+    if (buffs.frenzy) buff = 7;
+    return total * buff;
+  }
+
+  function clickPower() {
+    let base = 1;
+    for (const up of UPGRADES) {
+      if (up.type === 'click' && state.upgrades.includes(up.id)) base *= 2;
+    }
+    let pct = 0;
+    for (const up of UPGRADES) {
+      if (up.type === 'clickcps' && state.upgrades.includes(up.id)) pct += 0.01;
+    }
+    let p = base + calcCps() * pct;
+    if (buffs.clickFrenzy) p *= 77;
+    return p;
+  }
+
+  const buffs = { frenzy:null, clickFrenzy:null };
+  function addBuff(kind, dur) {
+    buffs[kind] = { until: Date.now() + dur, total: dur };
+    renderBuffs();
+  }
+  function renderBuffs() {
+    const bar = $('buffBar');
+    bar.innerHTML = '';
+    const now = Date.now();
+    for (const k of Object.keys(buffs)) {
+      const b = buffs[k];
+      if (!b || b.until <= now) { buffs[k] = null; continue; }
+      const el = document.createElement('div');
+      el.className = 'buff';
+      const left = (b.until - now) / b.total * 100;
+      el.innerHTML = `${k === 'frenzy' ? '🔥 狂热 ×7' : '👆 点击狂热 ×77'}<div class="bar" style="width:${left}%"></div>`;
+      bar.appendChild(el);
+    }
+  }
+
+  let buyN = 1;
+  document.querySelectorAll('#buyMode button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      buyN = parseInt(btn.dataset.n);
+      document.querySelectorAll('#buyMode button').forEach(b => b.classList.toggle('on', b === btn));
+    });
+  });
+
+  function costOf(b, n) {
+    const owned = state.owned[b.id]||0;
+    let total = 0;
+    for (let i = 0; i < n; i++) total += Math.ceil(b.cost * Math.pow(1.15, owned + i));
+    return total;
+  }
+
+  function buildStore() {
+    const wrap = $('buildings');
+    wrap.innerHTML = '';
+    for (const b of BUILDINGS) {
+      const row = document.createElement('div');
+      row.className = 'building';
+      row.id = `b_${b.id}`;
+      row.innerHTML = `
+        <div class="icon">${b.icon}</div>
+        <div class="info">
+          <div class="name">${b.name}</div>
+          <div class="desc">${b.desc}</div>
+          <div class="own">已拥有 0</div>
+        </div>
+        <div class="right">
+          <div class="cost">0</div>
+          <div class="cpsEach">每座 +0/秒</div>
+        </div>`;
+      row.addEventListener('click', () => buyBuilding(b));
+      wrap.appendChild(row);
+    }
+  }
+
+  function buyBuilding(b) {
+    const cost = costOf(b, buyN);
+    if (state.cookies < cost) return;
+    state.cookies -= cost;
+    state.owned[b.id] = (state.owned[b.id]||0) + buyN;
+    render();
+  }
+
+  function buildUpgrades() {
+    const wrap = $('upgrades');
+    wrap.innerHTML = '';
+    for (const up of UPGRADES) {
+      const el = document.createElement('div');
+      el.className = 'upgrade';
+      el.id = `up_${up.id}`;
+      el.innerHTML = `
+        <div class="uIcon">${up.icon}</div>
+        <div class="uBody"><div class="uName">${up.name}</div><div class="uDesc">${up.desc}</div></div>
+        <div class="uCost">${fmt(up.cost)}</div>`;
+      el.addEventListener('click', () => buyUpgrade(up));
+      wrap.appendChild(el);
+    }
+  }
+
+  function buyUpgrade(up) {
+    if (state.upgrades.includes(up.id) || state.cookies < up.cost) return;
+    state.cookies -= up.cost;
+    state.upgrades.push(up.id);
+    render();
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function checkAchievements() {
+    for (const a of ACHIEVEMENTS) {
+      if (!state.achievements.includes(a.id) && a.check(state)) {
+        state.achievements.push(a.id);
+        toast(`🏆 成就解锁：${a.name} —— ${a.desc}`);
+      }
+    }
+  }
+
+  function render() {
+    $('cookies').textContent = `${fmt(state.cookies)} 块饼干`;
+    state.cps = calcCps();
+    $('cps').textContent = `每秒 ${fmt(state.cps)} 块`;
+
+    for (const b of BUILDINGS) {
+      const row = $(`b_${b.id}`);
+      const owned = state.owned[b.id]||0;
+      const idx = BUILDINGS.indexOf(b);
+      const revealed = owned > 0 || idx === 0 || (state.owned[BUILDINGS[idx-1].id]||0) > 0 || state.baked >= b.cost * 0.4;
+      row.classList.toggle('hidden', !revealed);
+      const cost = costOf(b, buyN);
+      row.querySelector('.own').textContent = `已拥有 ${owned}`;
+      const costEl = row.querySelector('.cost');
+      costEl.textContent = `${fmt(cost)} 块`;
+      costEl.classList.toggle('no', state.cookies < cost);
+      row.querySelector('.cpsEach').textContent = `每座 +${fmt(buildingCps(b))}/秒`;
+      row.classList.toggle('cant', state.cookies < cost);
+    }
+
+    const bought = new Set(state.upgrades);
+    for (const up of UPGRADES) {
+      const el = $(`up_${up.id}`);
+      const show = !bought.has(up.id) && up.req(state);
+      el.style.display = show ? '' : 'none';
+      if (show) {
+        el.classList.toggle('cant', state.cookies < up.cost);
+        const c = el.querySelector('.uCost');
+        c.classList.toggle('no', state.cookies < up.cost);
+      }
+    }
+
+    $('achCount').textContent = `成就 ${state.achievements.length}/${ACHIEVEMENTS.length}`;
+    renderScene();
+  }
+
+  let sceneKey = '';
+  const svgWrap = inner => `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+  const SKY = `<rect width="200" height="150" fill="#2a3a5a"/>`;
+  const SUN = `<circle cx="172" cy="22" r="10" fill="#ffd86b" opacity=".95"/><circle cx="172" cy="22" r="17" fill="#ffd86b" opacity=".18"/>`;
+  const GROUND = `<rect x="0" y="126" width="200" height="24" fill="#4a3218"/><rect x="0" y="126" width="200" height="3" fill="#6b4824"/>`;
+  const chipsAt = (cx, cy, r) => [[-.3,-.2],[.25,-.35],[.1,.3],[-.4,.3],[.35,.1]]
+    .map(([a,b]) => `<circle cx="${(cx+a*r).toFixed(1)}" cy="${(cy+b*r).toFixed(1)}" r="${(r*.16).toFixed(1)}" fill="#4a2a10"/>`).join('');
+  const cookieAt = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#c98a3e"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9c5f22" stroke-width="${(r*.12).toFixed(1)}"/>${chipsAt(cx,cy,r)}`;
+  const seeded = seed => { let s = (seed * 9301 + 49297) % 233280; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
+  const spinAround = (x, y, dur, inner, rev) => `<g><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="${rev ? -360 : 360} ${x} ${y}" dur="${dur}s" repeatCount="indefinite"/>${inner}</g>`;
+
+  const DRESS = ['#8e5bb5','#3aa6a6','#c94f4f','#5c9e4a','#d98e2b','#4b6fb5','#b55b8e'];
+  const POSES = [
+    [[[-8,-38,-14,-22],[8,-38,14,-22]], ''],
+    [[[-8,-38,-14,-22],[8,-38,16,-50]], ''],
+    [[[-8,-36,-3,-27],[8,-36,3,-27]], `<rect x="-9" y="-29" width="18" height="4" rx="2" fill="#a06a30" transform="rotate(-25 0 -27)"/>`],
+    [[[-8,-38,-14,-29],[8,-38,14,-29]], `<ellipse cx="0" cy="-29" rx="12" ry="2.5" fill="#cfcfcf"/>${cookieAt(0,-33,4.5)}`],
+    [[[-8,-38,-15,-30,-8,-24],[8,-38,15,-30,8,-24]], ''],
+  ];
+  function grandmaFig(i, x, y, s, delay) {
+    const r = seeded(i * 7 + 1);
+    const dress = DRESS[i % DRESS.length];
+    const skin = '#f3c9a3', hair = i % 4 === 0 ? '#d8d8d8' : '#f4f4f4';
+    const [arms, prop] = POSES[i % 5];
+    const rot = (r() * 10 - 5).toFixed(1);
+    const armSvg = arms.map(a => {
+      const pts = [];
+      for (let k = 0; k < a.length; k += 2) pts.push(`${a[k]},${a[k+1]}`);
+      const end = pts[pts.length - 1];
+      return `<path d="M ${pts.join(' L ')}" stroke="${dress}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[a.length-2]}" cy="${a[a.length-1]}" r="2.6" fill="${skin}"/>`;
+    }).join('');
+    const glasses = i % 3 === 0 ? `<circle cx="-3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><circle cx="3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><line x1="-1" y1="-51" x2="1" y2="-51" stroke="#4a3a2a" stroke-width=".8"/>` : '';
+    return `<g class="gm" style="animation-delay:${delay}s" transform="translate(${x} ${y}) scale(${s}) rotate(${rot})">
+      <ellipse cx="-5" cy="0" rx="4.2" ry="2" fill="#4a3020"/><ellipse cx="5" cy="0" rx="4.2" ry="2" fill="#4a3020"/>
+      <path d="M -8,-44 L 8,-44 L 14,-8 Q 14,-5 11,-5 L -11,-5 Q -14,-5 -14,-8 Z" fill="${dress}"/>
+      <rect x="-6" y="-37" width="12" height="24" rx="2" fill="#fff" opacity=".85"/>
+      <rect x="-8.5" y="-45" width="17" height="5" rx="2.5" fill="${dress}" stroke="#000" stroke-opacity=".15"/>
+      ${armSvg}${prop}
+      <circle cx="0" cy="-52" r="9" fill="${skin}"/>
+      <path d="M -9,-54 A 9,9 0 0 1 9,-54 L 9,-50 L -9,-50 Z" fill="${hair}"/>
+      <circle cx="0" cy="-63" r="5.2" fill="${hair}"/>
+      <circle cx="-3.2" cy="-52" r="1.2" fill="#3a2a1a"/><circle cx="3.2" cy="-52" r="1.2" fill="#3a2a1a"/>
+      <path d="M -3,-47 Q 0,-44.5 3,-47" stroke="#a05a4a" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <circle cx="-5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/><circle cx="5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/>
+      ${glasses}
+    </g>`;
+  }
+  function grandmaSvg(n) {
+    const total = Math.min(n, 10);
+    const back = total > 5 ? 5 : 0, front = total - back;
+    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#4f8a3a"/><rect x="0" y="124" width="200" height="4" fill="#6aa84a"/>`;
+    for (let i = 0; i < back; i++) inner += grandmaFig(i + 5, 28 + i * 36, 124, .78, (i * .4).toFixed(2));
+    for (let i = 0; i < front; i++) inner += grandmaFig(i, front === 1 ? 100 : 30 + i * (140 / (front - 1)), 146, 1.05, (i * .5 + .2).toFixed(2));
+    return svgWrap(inner);
+  }
+
+  const wheat = (x, y, h) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="#a9842b" stroke-width="1.4"/><ellipse cx="${x-2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x+2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x}" cy="${y-h}" rx="1.9" ry="3.8" fill="#f0c84a"/></g>`;
+  function farmSvg(n) {
+    const fw = 44 + Math.min(n, 100) * 1.4;
+    const cols = Math.round(3 + Math.min(n, 60) / 4.3);
+    const rows = 1 + Math.floor(Math.min(n, 40) / 8);
+    const tall = n >= 25 ? 4 : 0;
+    const x0 = 100 - fw / 2;
+    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#4f8a3a"/>`;
+    inner += `<rect x="${x0}" y="70" width="${fw}" height="58" rx="4" fill="#6b4820"/><rect x="${x0}" y="70" width="${fw}" height="58" rx="4" fill="#3a2814" opacity=".25"/>`;
+    for (let r = 0; r < rows; r++) {
+      const y = 80 + (r + .5) * (48 / rows);
+      for (let c = 0; c < cols; c++) {
+        const x = x0 + 5 + (c + .5) * ((fw - 10) / cols) + (r % 2 ? 2 : -2);
+        inner += wheat(x, y, 12 + tall + ((c * 7 + r * 3) % 4));
+      }
+    }
+    if (n >= 10) {
+      for (let x = x0 - 4; x <= x0 + fw + 4; x += 14) inner += `<rect x="${x}" y="118" width="2.5" height="10" fill="#a06a30"/>`;
+      inner += `<line x1="${x0-4}" y1="121" x2="${x0+fw+4}" y2="121" stroke="#a06a30" stroke-width="1.5"/>`;
+    }
+    if (n >= 5) {
+      const x = 8, y = 58;
+      inner += `<rect x="${x}" y="${y+14}" width="40" height="30" fill="#b23b2e"/><polygon points="${x-3},${y+14} ${x+20},${y} ${x+43},${y+14}" fill="#7a2a20"/><rect x="${x+15}" y="${y+30}" width="10" height="14" fill="#5a1e16"/><rect x="${x+30}" y="${y+18}" width="8" height="8" fill="#ffd86b"/><line x1="${x+30}" y1="${y+18}" x2="${x+38}" y2="${y+26}" stroke="#7a2a20" stroke-width="1"/><line x1="${x+38}" y1="${y+18}" x2="${x+30}" y2="${y+26}" stroke="#7a2a20" stroke-width="1"/>`;
+    }
+    if (n >= 25) {
+      const x = 176, y = 50;
+      const blades = `<line x1="${x}" y1="${y+4}" x2="${x}" y2="${y-14}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x}" y2="${y+22}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x-18}" y2="${y+4}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x+18}" y2="${y+4}" stroke="#f0e8d8" stroke-width="3"/>`;
+      inner += `<polygon points="${x-7},${y+68} ${x+7},${y+68} ${x+4},${y} ${x-4},${y}" fill="#d9c8a0"/>${spinAround(x, y+4, 6, blades)}<circle cx="${x}" cy="${y+4}" r="2.5" fill="#7a2a20"/>`;
+    }
+    if (n >= 50) {
+      const x = 118, y = 112;
+      inner += `<rect x="${x}" y="${y-8}" width="26" height="10" fill="#3a7a2a"/><rect x="${x+6}" y="${y-16}" width="12" height="9" fill="#3a7a2a"/><rect x="${x+8}" y="${y-14}" width="8" height="5" fill="#cfe8ff"/><circle cx="${x+6}" cy="${y+4}" r="6" fill="#2a2a2a"/><circle cx="${x+6}" cy="${y+4}" r="2.5" fill="#8a8a8a"/><circle cx="${x+21}" cy="${y+5}" r="4" fill="#2a2a2a"/><circle cx="${x+21}" cy="${y+5}" r="1.8" fill="#8a8a8a"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function factorySvg(n) {
+    let inner = SKY + GROUND;
+    if (n >= 50) inner += `<rect x="4" y="96" width="30" height="34" fill="#7a4236"/><rect x="2" y="92" width="34" height="5" fill="#5a3a2a"/><rect x="10" y="104" width="8" height="8" fill="#ffd86b"/><rect x="22" y="104" width="8" height="8" fill="#ffd86b"/>`;
+    inner += `<rect x="34" y="78" width="110" height="52" fill="#8a4a3a"/><rect x="34" y="78" width="110" height="52" fill="#000" opacity=".08"/>`;
+    inner += `<polygon points="34,78 52,64 52,78 71,64 71,78 90,64 90,78 109,64 109,78 128,64 128,78 144,64 144,78" fill="#5a3a2a"/>`;
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+      const lit = (r * 4 + c) % 5 !== 0;
+      inner += `<rect x="${42+c*26}" y="${86+r*16}" width="12" height="10" fill="${lit ? '#ffd86b' : '#3a2a1a'}"/>`;
+    }
+    inner += `<rect x="80" y="108" width="18" height="22" fill="#3a2a1a"/><rect x="80" y="108" width="18" height="22" fill="none" stroke="#5a3a2a" stroke-width="1.5"/><rect x="62" y="70" width="36" height="12" rx="2" fill="#f3e8c8"/>${cookieAt(70, 76, 4)}<rect x="78" y="73" width="16" height="2.5" fill="#8a4a3a"/><rect x="78" y="78" width="10" height="2.5" fill="#8a4a3a"/>`;
+    if (n >= 10) inner += `<rect x="144" y="94" width="38" height="36" fill="#7a4236"/><rect x="142" y="90" width="42" height="5" fill="#5a3a2a"/><rect x="152" y="102" width="10" height="10" fill="#ffd86b"/><rect x="168" y="102" width="10" height="10" fill="#ffd86b"/>`;
+    const k = 1 + Math.floor(Math.min(n, 50) / 10);
+    const puffs = 1 + Math.floor(Math.min(n, 40) / 20);
+    for (let i = 0; i < k; i++) {
+      const x = k === 1 ? 100 : 48 + i * (84 / (k - 1));
+      const h = 26 + (i % 2) * 6, top = 62 - h;
+      inner += `<rect x="${x-4}" y="${top}" width="8" height="${h+12}" fill="#5a5a5a"/><rect x="${x-5}" y="${top}" width="10" height="3" fill="#3a3a3a"/><rect x="${x-2}" y="${top+4}" width="1.5" height="${h}" fill="#8a8a8a" opacity=".6"/>`;
+      for (let p = 0; p < puffs; p++) inner += `<circle class="smoke" cx="${x}" cy="${top-3}" r="${3+p}" fill="#d8d8d8" style="animation-delay:${(p*1.2 + i*.3).toFixed(1)}s"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function mineSvg(n) {
+    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#5a4a2a"/>`;
+    inner += `<path d="M -10,128 Q 40,38 100,44 Q 160,50 210,128 Z" fill="#6e4a2c"/><path d="M 30,128 Q 70,70 100,60 Q 130,70 170,128 Z" fill="#7a5a34" opacity=".5"/>`;
+    if (n >= 10) {
+      const wheel = `<circle cx="100" cy="50" r="8" fill="none" stroke="#4a4a4a" stroke-width="2.5"/><line x1="92" y1="50" x2="108" y2="50" stroke="#4a4a4a" stroke-width="2"/><line x1="100" y1="42" x2="100" y2="58" stroke="#4a4a4a" stroke-width="2"/>`;
+      inner += `<g stroke="#8a5a2b" stroke-width="3" fill="none"><line x1="84" y1="44" x2="76" y2="92"/><line x1="116" y1="44" x2="124" y2="92"/><line x1="80" y1="60" x2="120" y2="60"/><line x1="78" y1="76" x2="122" y2="76"/></g>${spinAround(100, 50, 4, wheel)}<line x1="100" y1="58" x2="100" y2="92" stroke="#3a3a3a" stroke-width="1" stroke-dasharray="3 2"/>`;
+    }
+    inner += `<path d="M 82,128 L 82,104 A 18,18 0 0 1 118,104 L 118,128 Z" fill="#1a120b"/>`;
+    inner += `<rect x="77" y="100" width="6" height="28" fill="#8a5a2b"/><rect x="117" y="100" width="6" height="28" fill="#8a5a2b"/><rect x="73" y="96" width="54" height="6" fill="#a06a30"/>`;
+    inner += `<circle cx="100" cy="108" r="8" fill="#ffd86b" opacity=".2" class="glow"/><circle cx="100" cy="108" r="3" fill="#ffd86b" class="glow"/>`;
+    inner += `<line x1="100" y1="131" x2="200" y2="131" stroke="#9a9a9a" stroke-width="1.5"/><line x1="100" y1="137" x2="200" y2="137" stroke="#9a9a9a" stroke-width="1.5"/>`;
+    for (let x = 104; x < 200; x += 12) inner += `<rect x="${x}" y="129" width="3" height="10" fill="#6b4824"/>`;
+    const carts = Math.min(1 + Math.floor(n / 10), 5);
+    for (let i = 0; i < carts; i++) {
+      const x = 124 + i * 16;
+      inner += `<polygon points="${x-6},118 ${x+6},118 ${x+4.5},130 ${x-4.5},130" fill="#5a5a5a" stroke="#2a2a2a"/><circle cx="${x-3.5}" cy="132" r="2.2" fill="#2a2a2a"/><circle cx="${x+3.5}" cy="132" r="2.2" fill="#2a2a2a"/><circle cx="${x-2.5}" cy="117" r="2.4" fill="#c98a3e"/><circle cx="${x+2}" cy="116" r="2.8" fill="#b47a2e"/><circle cx="${x}" cy="118.5" r="2.2" fill="#c98a3e"/>`;
+    }
+    const rnd = seeded(n + 3), rocks = Math.min(2 + Math.floor(n / 5), 8);
+    for (let i = 0; i < rocks; i++) {
+      const x = 8 + rnd() * 180, y = 120 + rnd() * 8;
+      if (x > 70 && x < 128) continue;
+      inner += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(3 + rnd()*3).toFixed(1)}" ry="${(2 + rnd()*2).toFixed(1)}" fill="#7a6a5a"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function cursorSvg(n) {
+    let inner = SKY + GROUND + cookieAt(100, 80, 24);
+    const k = Math.min(n, 12);
+    for (let i = 0; i < k; i++) {
+      const a = (i / k) * Math.PI * 2;
+      const x = 100 + Math.cos(a) * 54, y = 80 + Math.sin(a) * 54;
+      inner += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI+90).toFixed(1)})"><polygon class="pulse" style="animation-delay:${(i*.2).toFixed(1)}s" points="0,0 -5,-14 0,-11 5,-14" fill="#fff" stroke="#333" stroke-width="1"/></g>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function bankSvg(n) {
+    let inner = SKY + GROUND;
+    inner += `<rect x="22" y="122" width="156" height="6" fill="#cbbb98"/><rect x="30" y="116" width="140" height="6" fill="#d9c8a0"/>`;
+    inner += `<rect x="44" y="72" width="112" height="44" fill="#e4d6b5"/>`;
+    for (let i = 0; i < 4; i++) {
+      const x = 52 + i * 28;
+      inner += `<rect x="${x}" y="74" width="8" height="42" fill="#f3ead8" stroke="#cbbb98"/><rect x="${x-2}" y="72" width="12" height="3" fill="#cbbb98"/><rect x="${x-2}" y="115" width="12" height="3" fill="#cbbb98"/>`;
+    }
+    if (n >= 10) {
+      const spokes = `<line x1="100" y1="86" x2="100" y2="110" stroke="#3a3a3a" stroke-width="2"/><line x1="88" y1="98" x2="112" y2="98" stroke="#3a3a3a" stroke-width="2"/>`;
+      inner += `<circle cx="100" cy="98" r="12" fill="#6b6b6b" stroke="#3a3a3a" stroke-width="2"/>${spinAround(100, 98, 6, spokes)}<circle cx="100" cy="98" r="4" fill="#9a9a9a"/>`;
+    }
+    inner += `<polygon points="38,72 100,42 162,72" fill="#d9c8a0" stroke="#cbbb98"/>${cookieAt(100, 62, 6)}<rect x="60" y="69" width="80" height="3" fill="#cbbb98"/>`;
+    const stacks = Math.min(1 + Math.floor(n / 5), 6);
+    const stack = (x, cnt) => { let s = ''; for (let j = 0; j < cnt; j++) s += `<ellipse cx="${x}" cy="${124-j*3}" rx="6" ry="2.4" fill="#f0c040" stroke="#b88a10" stroke-width=".8"/>`; return s; };
+    for (let i = 0; i < stacks; i++) {
+      const left = i % 2 === 0, idx = Math.floor(i / 2);
+      const x = left ? 10 + idx * 9 : 190 - idx * 9;
+      inner += stack(x, 3 + idx * 2 + (i % 3)) + `<circle class="glow" style="animation-delay:${(i*.4).toFixed(1)}s" cx="${x+3}" cy="${110-idx*6}" r="1.5" fill="#fff"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function templeSvg(n) {
+    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#6b6b3a"/>`;
+    const lv = Math.min(2 + Math.floor(n / 20), 5);
+    let w = 150, y = 128;
+    for (let i = 0; i < lv; i++) {
+      y -= 16;
+      inner += `<rect x="${100-w/2}" y="${y}" width="${w}" height="16" fill="${i%2 ? '#b08a5a' : '#a67d4e'}"/><rect x="${100-w/2}" y="${y}" width="${w}" height="3" fill="#7a5528" opacity=".55"/>`;
+      for (const t of [100-w/2+8, 100+w/2-8]) inner += `<rect x="${t-1.5}" y="${y-8}" width="3" height="8" fill="#5a3a1a"/><polygon class="glow" style="animation-delay:${(i*.5).toFixed(1)}s" points="${t},${y-16} ${t-3.5},${y-7} ${t+3.5},${y-7}" fill="#ff9a2e"/>`;
+      w -= 28;
+    }
+    inner += `<rect x="90" y="${y-14}" width="20" height="14" fill="#8a5a2b"/><polygon points="85,${y-14} 100,${y-25} 115,${y-14}" fill="#6b3a18"/>`;
+    return svgWrap(inner);
+  }
+
+  function towerSvg(n) {
+    let inner = SKY + `<rect x="0" y="126" width="200" height="24" fill="#3a5a3a"/>`;
+    const floors = Math.min(2 + Math.floor(n / 10), 5);
+    let y = 128;
+    for (let i = 0; i < floors; i++) {
+      y -= 18;
+      inner += `<rect x="78" y="${y}" width="44" height="18" fill="${i%2 ? '#6b5a8a' : '#5a4a78'}"/><rect x="${i%2 ? 88 : 100}" y="${y+5}" width="8" height="9" rx="4" fill="#ffd86b" class="glow" style="animation-delay:${(i*.3).toFixed(1)}s"/>`;
+    }
+    inner += `<ellipse cx="100" cy="${y}" rx="34" ry="5" fill="#4a3570"/><polygon points="74,${y} 100,${y-32} 126,${y}" fill="#3a2a5a"/><circle cx="100" cy="${y-32}" r="3" fill="#ffd86b" class="glow"/>`;
+    const stars = `<circle cx="100" cy="${y-22}" r="2.2" fill="#fff" class="glow"/><circle cx="100" cy="${y+24}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:.6s"/><circle cx="72" cy="${y+1}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:1.2s"/><circle cx="128" cy="${y+1}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:1.8s"/>`;
+    inner += spinAround(100, y+1, 7, stars);
+    return svgWrap(inner);
+  }
+
+  function rocketSvg(n) {
+    let inner = SKY + `<circle cx="168" cy="24" r="10" fill="#e8e4d8"/><circle cx="164" cy="22" r="2.2" fill="#c9c4b4"/><circle cx="172" cy="28" r="1.6" fill="#c9c4b4"/>` + `<rect x="0" y="126" width="200" height="24" fill="#5a5a5a"/><rect x="0" y="126" width="200" height="3" fill="#7a7a7a"/>`;
+    const k = Math.min(1 + Math.floor(n / 10), 3);
+    for (let i = 0; i < k; i++) {
+      const x = 50 + i * 50, b = 124, h = 52 + (i === 0 ? 10 : 0);
+      inner += `<rect x="${x-17}" y="${b}" width="34" height="5" fill="#4a4a4a"/><rect x="${x+18}" y="${b-50}" width="4" height="50" fill="#8a8a8a"/><rect x="${x+12}" y="${b-42}" width="6" height="3" fill="#8a8a8a"/><rect x="${x+12}" y="${b-22}" width="6" height="3" fill="#8a8a8a"/>`;
+      inner += `<polygon class="flame" style="animation-delay:${(i*.1).toFixed(1)}s" points="${x-5},${b-4} ${x},${b+8} ${x+5},${b-4}" fill="#ff9a2e"/>`;
+      inner += `<polygon points="${x-9},${b-14} ${x-17},${b-3} ${x-9},${b-4}" fill="#d04a3a"/><polygon points="${x+9},${b-14} ${x+17},${b-3} ${x+9},${b-4}" fill="#d04a3a"/>`;
+      inner += `<path d="M ${x-9},${b-4} L ${x-9},${b-h+18} Q ${x},${b-h} ${x+9},${b-h+18} L ${x+9},${b-4} Z" fill="#f0ece4" stroke="#b8b0a0"/>`;
+      inner += `<path d="M ${x-9},${b-h+18} Q ${x},${b-h} ${x+9},${b-h+18} Z" fill="#d04a3a"/>`;
+      inner += `<circle cx="${x}" cy="${b-h+28}" r="4" fill="#7ac0e8" stroke="#5a7a8a"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  function labSvg(n) {
+    let inner = `<rect width="200" height="150" fill="#2a3a4a"/>` + GROUND;
+    inner += `<rect x="30" y="50" width="140" height="4" fill="#8a5a2b"/>`;
+    ['#8fd48f','#e07070','#7ac0e8','#e2b53a','#b58ae0'].forEach((c, i) => { inner += `<rect x="${40+i*26}" y="${38+(i%2)*3}" width="10" height="${12+(i%2)*3}" rx="2" fill="${c}" opacity=".8"/>`; });
+    inner += `<rect x="20" y="112" width="160" height="6" fill="#8a5a2b"/><rect x="26" y="118" width="6" height="12" fill="#6b4824"/><rect x="168" y="118" width="6" height="12" fill="#6b4824"/>`;
+    const k = Math.min(2 + Math.floor(n / 5), 6), cols = ['#8fd48f','#e07070','#7ac0e8','#e2b53a','#b58ae0','#f0a0c0'];
+    for (let i = 0; i < k; i++) {
+      const x = 40 + i * (120 / (k - 1)), c = cols[i];
+      inner += `<path d="M ${x-3},88 L ${x-3},100 L ${x-12},112 L ${x+12},112 L ${x+3},100 L ${x+3},88 Z" fill="#dfe8f0" opacity=".75"/>`;
+      inner += `<path d="M ${x-9},105 L ${x-12},112 L ${x+12},112 L ${x+9},105} Z" fill="${c}"/>`;
+      inner += `<circle class="bubble" style="animation-delay:${(i*.4).toFixed(1)}s" cx="${x}" cy="108" r="1.5" fill="${c}"/><circle class="bubble" style="animation-delay:${(i*.4+.7).toFixed(1)}s" cx="${x+2}" cy="109" r="1" fill="${c}"/>`;
+    }
+    inner += `<rect x="150" y="104" width="24" height="4" fill="#b55b8e"/><rect x="152" y="100" width="18" height="4" fill="#4b6fb5"/><rect x="151" y="96" width="20" height="4" fill="#5c9e4a"/>`;
+    return svgWrap(inner);
+  }
+
+  function portalSvg(n) {
+    const k = Math.min(n, 10);
+    let inner = `<rect width="200" height="150" fill="#1a0a2a"/>` + `<rect x="0" y="126" width="200" height="24" fill="#2a1a3a"/>`;
+    inner += `<defs><radialGradient id="pg"><stop offset="0%" stop-color="#d8a8ff"/><stop offset="55%" stop-color="#6a2fbf"/><stop offset="100%" stop-color="#1a0a3a"/></radialGradient></defs>`;
+    inner += `<ellipse cx="100" cy="126" rx="48" ry="7" fill="#4a4a5a"/>`;
+    inner += `<ellipse class="pulse" cx="100" cy="82" rx="34" ry="46" fill="url(#pg)"/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:.5s" cx="100" cy="82" rx="34" ry="46" fill="none" stroke="#9a6ad8" stroke-width="2"/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:1s" cx="100" cy="82" rx="22" ry="32" fill="none" stroke="#e0c0ff" stroke-width="1.5"/>`;
+    for (let i = 0; i < 6; i++) inner += `<circle class="pulse" style="animation-delay:${(i*.3).toFixed(1)}s" cx="${(100+Math.cos(i)*28).toFixed(1)}" cy="${(82+Math.sin(i)*38).toFixed(1)}" r="2" fill="#e0c0ff"/>`;
+    for (let i = 0; i < k; i++) {
+      const side = i % 2 === 0 ? -1 : 1, idx = Math.floor(i / 2);
+      const x = 100 + side * (50 + idx * 11);
+      inner += `<rect x="${x-3}" y="${114-idx*2}" width="6" height="${14+idx*2}" rx="1" fill="#5a5a6e"/><circle class="glow" style="animation-delay:${(i*.3).toFixed(1)}s" cx="${x}" cy="${119}" r="1.3" fill="#d8a8ff"/>`;
+    }
+    return svgWrap(inner);
+  }
+
+  const gear = (x, y, r, rev) => {
+    const body = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#9a8a6a" stroke-width="5" stroke-dasharray="${(r*.6).toFixed(1)} ${(r*.4).toFixed(1)}"/><circle cx="${x}" cy="${y}" r="${(r*.55).toFixed(1)}" fill="#c9b88a" stroke="#8a6a2a"/>`;
+    return spinAround(x, y, 8, body, rev);
+  };
+  function timeSvg(n) {
+    let inner = `<rect width="200" height="150" fill="#2a2a3a"/>` + `<rect x="0" y="126" width="200" height="24" fill="#3a3a4a"/>`;
+    inner += gear(38, 104, 20) + gear(162, 104, 20, true) + gear(38, 60, 12, true);
+    if (n >= 25) inner += gear(162, 60, 12);
+    if (n >= 100) inner += gear(100, 20, 10, true);
+    inner += `<circle cx="100" cy="82" r="38" fill="#f3e8c8" stroke="#8a6a2a" stroke-width="4"/>`;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      inner += `<line x1="${(100+Math.cos(a)*32).toFixed(1)}" y1="${(82+Math.sin(a)*32).toFixed(1)}" x2="${(100+Math.cos(a)*36).toFixed(1)}" y2="${(82+Math.sin(a)*36).toFixed(1)}" stroke="#5a4a2a" stroke-width="${i%3 ? 1 : 2}"/>`;
+    }
+    const hour = `<line x1="100" y1="82" x2="100" y2="60" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>`;
+    const minute = `<line x1="100" y1="82" x2="100" y2="50" stroke="#3a2a1a" stroke-width="2" stroke-linecap="round"/>`;
+    inner += spinAround(100, 82, 20, hour) + spinAround(100, 82, 5, minute) + `<circle cx="100" cy="82" r="3" fill="#3a2a1a"/>`;
+    inner += `<g><animateTransform attributeName="transform" type="rotate" values="-22 100 120;22 100 120;-22 100 120" dur="2s" repeatCount="indefinite"/><line x1="100" y1="120" x2="100" y2="140" stroke="#8a6a2a" stroke-width="2"/><circle cx="100" cy="142" r="4" fill="#d9a52a"/></g>`;
+    return svgWrap(inner);
+  }
+
+  function cosmicSvg(n) {
+    const rnd = seeded(99);
+    let inner = `<rect width="200" height="150" fill="#0d0a2a"/>`;
+    for (let i = 0; i < 40; i++) inner += `<circle cx="${(rnd()*200).toFixed(0)}" cy="${(rnd()*150).toFixed(0)}" r="${(rnd()*.9+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(1)}"/>`;
+    inner += `<circle class="glow" cx="100" cy="80" r="26" fill="#ffcf5a" opacity=".2"/><circle class="glow" cx="100" cy="80" r="17" fill="#ffcf5a"/>`;
+    const orbits = Math.min(1 + Math.floor(n / 10), 4), cols = ['#7ac0e8','#e07070','#8fd48f','#e2b53a'];
+    for (let i = 0; i < orbits; i++) {
+      const r = 30 + i * 12;
+      inner += `<circle cx="100" cy="80" r="${r}" fill="none" stroke="#8a80c0" stroke-width="1" opacity=".4"/>`;
+      inner += spinAround(100, 80, 6 + i * 4, `<circle cx="${100+r}" cy="80" r="${3+i}" fill="${cols[i]}"/>${i===1 ? `<ellipse cx="${100+r}" cy="80" rx="8" ry="2" fill="none" stroke="${cols[i]}" stroke-width="1"/>` : ''}`);
+    }
+    return svgWrap(inner);
+  }
+
+  function quantumSvg(n) {
+    let inner = `<rect width="200" height="150" fill="#1a1a2e"/>` + `<rect x="0" y="126" width="200" height="24" fill="#2a2a3e"/>`;
+    inner += `<rect x="56" y="128" width="8" height="4" fill="#3a3a4a"/><rect x="136" y="128" width="8" height="4" fill="#3a3a4a"/>`;
+    inner += `<rect x="52" y="56" width="96" height="72" rx="6" fill="#5a5a6e"/><rect x="52" y="56" width="96" height="12" rx="4" fill="#3a3a4a"/>`;
+    inner += `<circle cx="64" cy="62" r="3" fill="#e07070" class="glow"/><circle cx="76" cy="62" r="3" fill="#8fd48f"/><rect x="120" y="59" width="20" height="5" rx="2.5" fill="#2a2a3a"/>`;
+    inner += `<rect x="64" y="74" width="72" height="42" rx="4" fill="#14142a" stroke="#8a8a9a" stroke-width="2"/>`;
+    const k = Math.min(3 + Math.floor(n / 10), 7);
+    for (let i = 0; i < k; i++) inner += `<circle class="blink" style="animation-delay:${(i*.25).toFixed(2)}s" cx="${(100+Math.cos(i*1.3)*16).toFixed(1)}" cy="${(95+Math.sin(i*2.1)*8).toFixed(1)}" r="10" fill="#c98a3e" opacity=".55"/>`;
+    inner += cookieAt(100, 95, 10);
+    for (let i = 0; i < 4; i++) inner += `<circle class="blink" style="animation-delay:${(i*.4+.2).toFixed(1)}s" cx="${[68,132,84,116][i]}" cy="${[44,46,40,42][i]}" r="1.5" fill="#8fd4ff"/>`;
+    inner += `<rect x="64" y="118" width="72" height="4" rx="2" fill="#9a9aaa"/>`;
+    return svgWrap(inner);
+  }
+
+  const SCENE_FN = { cursor:cursorSvg, grandma:grandmaSvg, farm:farmSvg, factory:factorySvg, mine:mineSvg, bank:bankSvg, temple:templeSvg, tower:towerSvg, rocket:rocketSvg, lab:labSvg, portal:portalSvg, time:timeSvg, cosmic:cosmicSvg, quantum:quantumSvg };
+
+  function renderScene() {
+    const key = BUILDINGS.map(b => state.owned[b.id]||0).join(',');
+    if (key === sceneKey) return;
+    sceneKey = key;
+    const scene = $('scene');
+    scene.querySelectorAll('.plot').forEach(el => el.remove());
+    let any = false;
+    for (const b of BUILDINGS) {
+      const owned = state.owned[b.id]||0;
+      if (owned <= 0) continue;
+      any = true;
+      const p = document.createElement('div');
+      p.className = 'plot';
+      p.innerHTML = `${SCENE_FN[b.id](owned)}<div class="plabel">${b.name} ×${owned}</div>`;
+      scene.appendChild(p);
+    }
+    $('sceneHint').style.display = any ? 'none' : '';
+  }
+
+  bigCookie.addEventListener('click', e => {
+    const p = clickPower();
+    state.cookies += p;
+    state.baked += p;
+    state.clicks++;
+    const f = document.createElement('div');
+    f.className = 'float-num';
+    f.textContent = `+${fmt(p)}`;
+    f.style.left = (e.clientX + (Math.random()*40-20)) + 'px';
+    f.style.top = (e.clientY - 30) + 'px';
+    f.style.position = 'fixed';
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1000);
+    render();
+  });
+
+  let goldenActive = false;
+  function spawnGolden() {
+    if (goldenActive) return;
+    goldenActive = true;
+    const g = document.createElement('button');
+    g.id = 'goldenCookie';
+    const main = $('main').getBoundingClientRect();
+    g.style.left = (main.left + 40 + Math.random() * (main.width - 140)) + 'px';
+    g.style.top = (main.top + 40 + Math.random() * (main.height - 140)) + 'px';
+    g.style.position = 'fixed';
+    g.addEventListener('click', ev => {
+      ev.stopPropagation();
+      goldenActive = false;
+      g.remove();
+      state.golden++;
+      const r = Math.random();
+      if (r < 0.1) {
+        addBuff('clickFrenzy', 15000);
+        toast('⚡ 点击狂热！点击产量 ×77，持续 15 秒');
+      } else if (r < 0.55) {
+        addBuff('frenzy', 30000);
+        toast('🔥 狂热！产量 ×7，持续 30 秒');
+      } else {
+        const gain = Math.min(state.cookies * 0.15, state.cps * 900) + 13;
+        state.cookies += gain;
+        state.baked += gain;
+        toast(`🍀 幸运！获得 ${fmt(gain)} 块饼干`);
+      }
+      render();
+    });
+    document.body.appendChild(g);
+    setTimeout(() => { if (goldenActive) { goldenActive = false; g.remove(); } }, 13000);
+  }
+  function scheduleGolden() {
+    setTimeout(() => { spawnGolden(); scheduleGolden(); }, 60000 + Math.random() * 120000);
+  }
+  scheduleGolden();
+
+  function save() {
+    state.lastSave = Date.now();
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e) {}
+  }
+  setInterval(save, 30000);
+  window.addEventListener('beforeunload', save);
+  $('saveBtn').addEventListener('click', () => { save(); toast('💾 已存档'); });
+  $('wipeBtn').addEventListener('click', () => {
+    if (confirm('确定要重置所有进度吗？此操作不可恢复。')) {
+      localStorage.removeItem(SAVE_KEY);
+      state = freshState();
+      location.reload();
+    }
+  });
+
+  (function offline() {
+    const elapsed = (Date.now() - (state.lastSave||Date.now())) / 1000;
+    if (elapsed > 60 && state.cps > 0) {
+      const gain = Math.min(elapsed, 8*3600) * state.cps * 0.5;
+      state.cookies += gain;
+      state.baked += gain;
+      toast(`🌙 离线期间赚了 ${fmt(gain)} 块饼干（按 50% 效率，最多 8 小时）`);
+    }
+  })();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 1);
+    last = now;
+    state.cps = calcCps();
+    const gain = state.cps * dt;
+    state.cookies += gain;
+    state.baked += gain;
+    render();
+    checkAchievements();
+    if (Math.floor(now/500) !== Math.floor((now-dt*1000)/500)) renderBuffs();
+    requestAnimationFrame(loop);
+  }
+
+  buildStore();
+  buildUpgrades();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

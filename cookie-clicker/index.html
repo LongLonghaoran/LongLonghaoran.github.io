@@ -100,6 +100,28 @@
   .bubble { animation:bubbleUp 1.6s linear infinite; }
   @keyframes blinkQ { 0%,100% { opacity:.25; } 50% { opacity:.85; } }
   .blink { animation:blinkQ 1.6s ease-in-out infinite; }
+  @keyframes chug { from { transform:translateX(240px); } to { transform:translateX(-130px); } }
+  .chug { animation:chug 9s linear infinite; }
+  @keyframes chugRev { from { transform:translateX(-130px); } to { transform:translateX(240px); } }
+  .chugRev { animation:chugRev 9s linear infinite; }
+  @keyframes coinFall { 0% { transform:translateY(-8px); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(44px); opacity:0; } }
+  .coinfall { animation:coinFall 1.8s linear infinite; }
+  @keyframes zeppelin { 0%,100% { transform:translate(0,0); } 50% { transform:translate(14px,-4px); } }
+  .zeppelin { animation:zeppelin 6s ease-in-out infinite; }
+  @keyframes lift { 0% { transform:translateY(0); opacity:1; } 55% { opacity:1; } 85% { transform:translateY(-85px); opacity:0; } 100% { transform:translateY(0); opacity:0; } }
+  .lift { animation:lift 7s ease-in infinite; }
+  @keyframes boom { 0%,70% { transform:scale(.2); opacity:0; } 78% { opacity:.95; transform:scale(1.2); } 92% { opacity:0; transform:scale(1.9); } 100% { opacity:0; } }
+  .boom { transform-box:fill-box; transform-origin:center; animation:boom 5s ease-out infinite; }
+  @keyframes beamPulse { 0%,100% { opacity:.22; } 50% { opacity:.55; } }
+  .beam { animation:beamPulse 3s ease-in-out infinite; }
+  @keyframes flyAcross { from { transform:translateX(250px); } to { transform:translateX(-80px); } }
+  .fly { animation:flyAcross 12s linear infinite; }
+  @keyframes sparkleQ { 0%,100% { opacity:.2; transform:scale(.7); } 50% { opacity:1; transform:scale(1.25); } }
+  .sparkle { transform-box:fill-box; transform-origin:center; animation:sparkleQ 1.4s ease-in-out infinite; }
+  @keyframes swingBy { 0%,100% { transform:translateX(-60px); } 50% { transform:translateX(60px); } }
+  .swingBy { animation:swingBy 5s ease-in-out infinite; }
+  @keyframes bobBy { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+  .bobBy { animation:bobBy 2.2s ease-in-out infinite; }
 
   /* ---------- 商店 ---------- */
   #store { width:440px; background:var(--paper); border-left:4px solid var(--ink); display:flex; flex-direction:column; box-shadow:inset 14px 0 30px rgba(90,60,30,.25); position:relative; }
@@ -640,25 +662,48 @@
     if (n > 60) { W *= 1 + Math.min(Math.log10(n / 60), 1.5) * .5; H = W * RATIO; }
     const left = -W / 2, top = 110 - H;
     const sunR = Math.max(W * .045, 6), sunX = left + W * .84, sunY = top + H * .17;
+    let extra = '';
+    if (n >= 10) {
+      let flags = '';
+      const fy = top + H * .12, cols = [RED, TEAL, MUST];
+      const cnt = Math.max(6, Math.round(W / 26));
+      for (let i = 0; i <= cnt; i++) {
+        const x = left + 8 + i * (W - 16) / cnt;
+        flags += (i < cnt) ? `<polygon points="${x},${fy} ${x + 10},${fy} ${x + 5},${fy + 10}" fill="${cols[i % 3]}" ${O(.7)}/>` : '';
+      }
+      extra += `<path d="M ${left},${fy - 4} Q ${left + W / 2},${fy + 6} ${left + W},${fy - 4}" fill="none" ${O(.8)}/>` + flags;
+    }
+    if (n >= 25) {
+      const sx = left + W * .08, sy = backFeet - 4;
+      extra += `<rect x="${sx - 1.5}" y="${sy - 30}" width="3" height="30" fill="${BROWN}" ${O(.9)}/><rect x="${sx - 14}" y="${sy - 34}" width="28" height="12" rx="2" fill="${SAND}" ${O(1)}/>${cookie1930(sx - 7, sy - 28, 3.5)}<rect x="${sx - 1}" y="${sy - 30}" width="9" height="2" fill="${INK}"/><rect x="${sx - 1}" y="${sy - 26}" width="6" height="2" fill="${INK}"/>`;
+    }
+    if (n >= 100) {
+      for (const [bx, by, d] of [[.3, .2, 0], [.5, .1, .6], [.62, .24, 1.2]]) extra += `<g class="fly" style="animation-delay:${d}s"><path d="M ${left + W * bx},${top + H * by} q 4,-4 8,0 q 4,-4 8,0" fill="none" ${O(1)}/></g>`;
+    }
+    if (n >= 200) {
+      const rc = seeded(21);
+      for (let i = 0; i < 14; i++) extra += `<circle class="sparkle" style="animation-delay:${(rc() * 2).toFixed(2)}s" cx="${(left + W * rc()).toFixed(1)}" cy="${(top + H * rc() * .7).toFixed(1)}" r="${Math.max(W * .006, 1.2).toFixed(1)}" fill="${[RED, TEAL, MUST, ROSE][i % 4]}"/>`;
+    }
     const inner = `<rect x="-5000" y="-5000" width="10000" height="10000" fill="${SKYC}"/>`
       + `<path d="M -5000,${backFeet - 8} L 5000,${backFeet - 8} L 5000,5000 L -5000,5000 Z" fill="${GREEN}" ${O()}/>`
-      + sun(sunX, sunY, sunR) + cloud(left + W * .22, top + H * .14, Math.max(W * .008, .5))
+      + sun(sunX, sunY, sunR) + cloud(left + W * .22, top + H * .14, Math.max(W * .008, .5)) + extra
       + figs.join('');
     return svgWrap(inner, `${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
   }
 
-  const wheat = (x, y, h) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y - h}" ${O(.9)}/><ellipse cx="${x - 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${MUST}" ${O(.8)}/><ellipse cx="${x + 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${MUST}" ${O(.8)}/><ellipse cx="${x}" cy="${y - h}" rx="2" ry="3.8" fill="${MUST}" ${O(.8)}/></g>`;
+  const wheat = (x, y, h, c = MUST) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y - h}" ${O(.9)}/><ellipse cx="${x - 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${c}" ${O(.8)}/><ellipse cx="${x + 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${c}" ${O(.8)}/><ellipse cx="${x}" cy="${y - h}" rx="2" ry="3.8" fill="${c}" ${O(.8)}/></g>`;
   function farmSvg(n) {
     const fw = 44 + Math.min(n, 100) * 1.4, cols = Math.round(3 + Math.min(n, 60) / 4.3), rows = 1 + Math.floor(Math.min(n, 40) / 8);
-    const tall = n >= 25 ? 4 : 0, x0 = 100 - fw / 2;
+    const tall = n >= 25 ? 4 : 0, x0 = 100 - fw / 2, wc = n >= 500 ? '#f0c84a' : MUST;
     let inner = SKY1930 + sun(172, 24) + cloud(38, 28, .9) + cloud(96, 20, .6);
     inner += `<path d="M -10,150 L -10,110 Q 40,105 80,110 T 150,110 T 210,110 L 210,150 Z" fill="${GREEN}" ${O()}/>`;
     inner += `<rect x="${x0}" y="64" width="${fw}" height="52" rx="3" fill="${BROWN}" ${O(1.6)}/>`;
     for (let r = 0; r < rows; r++) {
       const y = 74 + (r + .5) * (42 / rows);
       inner += `<path d="M ${x0 + 3},${y + 2} Q ${100},${y + 5} ${x0 + fw - 3},${y + 2}" fill="none" stroke="${DARK}" stroke-width=".8" opacity=".5"/>`;
-      for (let c = 0; c < cols; c++) inner += wheat(x0 + 5 + (c + .5) * ((fw - 10) / cols) + (r % 2 ? 2 : -2), y, 12 + tall + ((c * 7 + r * 3) % 4));
+      for (let c = 0; c < cols; c++) inner += wheat(x0 + 5 + (c + .5) * ((fw - 10) / cols) + (r % 2 ? 2 : -2), y, 12 + tall + ((c * 7 + r * 3) % 4), wc);
     }
+    if (n >= 500) inner += `<rect x="${x0}" y="64" width="${fw}" height="52" rx="3" fill="${SUN}" opacity=".22"/>` + [[.2, .3], [.5, .2], [.8, .4], [.35, .6], [.65, .75]].map(([a, b], i) => star4(x0 + fw * a, 70 + 40 * b, 3, WHITE)).join('');
     if (n >= 10) {
       for (let x = x0 - 4; x <= x0 + fw + 4; x += 14) inner += `<rect x="${x}" y="104" width="2.6" height="11" fill="${SAND}" ${O(.9)}/>`;
       inner += `<line x1="${x0 - 4}" y1="108" x2="${x0 + fw + 4}" y2="108" ${O(1.1)}/>`;
@@ -667,8 +712,16 @@
       const x = 8, y = 52;
       inner += `<rect x="${x}" y="${y + 14}" width="40" height="32" fill="${RED}" ${O(1.5)}/><polygon points="${x - 4},${y + 14} ${x + 20},${y - 2} ${x + 44},${y + 14}" fill="${WHITE}" ${O(1.5)}/><rect x="${x + 15}" y="${y + 30}" width="10" height="16" fill="${DARK}" ${O(1)}/><line x1="${x + 20}" y1="${y + 30}" x2="${x + 20}" y2="${y + 46}" stroke="${SAND}" stroke-width="1"/><line x1="${x + 15}" y1="${y + 38}" x2="${x + 25}" y2="${y + 38}" stroke="${SAND}" stroke-width="1"/><rect x="${x + 30}" y="${y + 20}" width="8" height="8" fill="${WHITE}" ${O(.9)}/><line x1="${x + 34}" y1="${y + 20}" x2="${x + 34}" y2="${y + 28}" ${O(.7)}/><line x1="${x + 30}" y1="${y + 24}" x2="${x + 38}" y2="${y + 24}" ${O(.7)}/>`;
     }
+    if (n >= 100) {
+      inner += `<rect x="146" y="38" width="16" height="46" rx="8" fill="${SAND}" ${O(1.3)}/><rect x="144" y="36" width="20" height="6" rx="3" fill="${DARK}" ${O(1)}/><line x1="154" y1="46" x2="154" y2="80" ${O(.7)}/><circle cx="168" cy="78" r="5" fill="${MUST}" ${O(.9)}/><circle cx="176" cy="78" r="5" fill="${MUST}" ${O(.9)}/><circle cx="172" cy="70" r="5" fill="${MUST}" ${O(.9)}/>`;
+    }
+    if (n >= 200) {
+      const sx = 100, sy = 108;
+      inner += `<rect x="${sx - 1.5}" y="${sy - 26}" width="3" height="26" fill="${BROWN}" ${O(.9)}/><line x1="${sx - 12}" y1="${sy - 18}" x2="${sx + 12}" y2="${sy - 18}" ${O(1)}/><path d="M ${sx - 7},${sy - 20} L ${sx + 7},${sy - 20} L ${sx + 5},${sy - 32} L ${sx - 5},${sy - 32} Z" fill="${MUST}" ${O(1)}/><polygon points="${sx - 11},${sy - 32} ${sx + 11},${sy - 32} ${sx},${sy - 40}" fill="${MUST}" ${O(1)}/><circle cx="${sx - 2.5}" cy="${sy - 26}" r="1" fill="${INK}"/><circle cx="${sx + 2.5}" cy="${sy - 26}" r="1" fill="${INK}"/>`;
+      inner += `<g class="fly"><path d="M 60,30 q 4,-4 8,0 q 4,-4 8,0" fill="none" ${O(1)}/></g><g class="fly" style="animation-delay:4s"><path d="M 70,22 q 3,-3 6,0 q 3,-3 6,0" fill="none" ${O(1)}/></g>`;
+    }
     if (n >= 25) {
-      const x = 176, y = 44;
+      const x = 176, y = 50;
       const blades = [[0, -18], [0, 18], [-18, 0], [18, 0]].map(([dx, dy]) => `<line x1="${x}" y1="${y + 4}" x2="${x + dx}" y2="${y + 4 + dy}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="${x + dx * .75}" cy="${y + 4 + dy * .75}" rx="3.5" ry="6" fill="${WHITE}" ${O(.9)} transform="rotate(${dx === 0 ? 90 : 0} ${x + dx * .75} ${y + 4 + dy * .75})"/>`).join('');
       inner += `<polygon points="${x - 7},${y + 70} ${x + 7},${y + 70} ${x + 4},${y} ${x - 4},${y}" fill="${SAND}" ${O(1.3)}/>${spinAround(x, y + 4, 6, blades)}<circle cx="${x}" cy="${y + 4}" r="2.8" fill="${RED}" ${O(.9)}/>`;
     }
@@ -682,7 +735,7 @@
   function factorySvg(n) {
     let inner = SKY1930 + sun(172, 24) + cloud(44, 24, .8);
     inner += ground(DARK, 124);
-    const windows = (x, y, w, h, c, r) => { let s = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) s += `<rect x="${x + j * w}" y="${y + i * h}" width="${w - 5}" height="${h - 5}" fill="${TEAL}" ${O(.9)}/>`; return s; };
+    const windows = (x, y, w, h, c, r, lit = true) => { let s = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) s += `<rect class="${lit && (i * c + j) % 3 === 0 ? 'blink' : ''}" style="animation-delay:${((i + j) * .5).toFixed(1)}s" x="${x + j * w}" y="${y + i * h}" width="${w - 5}" height="${h - 5}" fill="${TEAL}" ${O(.9)}/>`; return s; };
     if (n >= 50) inner += `<rect x="4" y="94" width="30" height="32" fill="${SAND}" ${O(1.4)}/><rect x="1" y="90" width="36" height="5" fill="${DARK}" ${O(1.1)}/>${windows(9, 100, 13, 12, 2, 2)}`;
     inner += `<rect x="34" y="78" width="110" height="48" fill="${SAND}" ${O(1.6)}/>`;
     inner += `<polygon points="34,78 52,64 52,78 71,64 71,78 90,64 90,78 109,64 109,78 128,64 128,78 144,64 144,78" fill="${RED}" ${O(1.5)}/>`;
@@ -690,11 +743,23 @@
     inner += `<rect x="80" y="106" width="18" height="20" fill="${DARK}" ${O(1.1)}/><circle cx="94" cy="116" r="1.2" fill="${SAND}"/>`;
     inner += `<rect x="60" y="68" width="40" height="13" rx="2" fill="${WHITE}" ${O(1.1)}/>${cookie1930(69, 74.5, 4)}<rect x="77" y="71" width="18" height="2" fill="${INK}"/><rect x="77" y="76" width="11" height="2" fill="${INK}"/>`;
     if (n >= 10) inner += `<rect x="144" y="94" width="38" height="32" fill="${SAND}" ${O(1.4)}/><rect x="141" y="90" width="44" height="5" fill="${DARK}" ${O(1.1)}/>${windows(151, 99, 14, 12, 2, 2)}`;
-    const k = 1 + Math.floor(Math.min(n, 50) / 10), puffs = 1 + Math.floor(Math.min(n, 40) / 20);
+    const k = n >= 100 ? 6 : 1 + Math.floor(Math.min(n, 50) / 10), puffs = n >= 200 ? 3 : 1 + Math.floor(Math.min(n, 40) / 20);
     for (let i = 0; i < k; i++) {
-      const x = k === 1 ? 100 : 48 + i * (84 / (k - 1)), h = 26 + (i % 2) * 6, top = 62 - h;
+      const x = k === 1 ? 100 : 48 + i * (84 / (k - 1)), h = n >= 100 && i === 2 ? 44 : 26 + (i % 2) * 6, top = 62 - h;
       inner += `<rect x="${x - 4.5}" y="${top}" width="9" height="${h + 12}" fill="${DARK}" ${O(1.2)}/><rect x="${x - 6}" y="${top}" width="12" height="4" fill="${RED}" ${O(1.1)}/>`;
       for (let p = 0; p < puffs; p++) inner += `<g class="smoke" style="animation-delay:${(p * 1.2 + i * .3).toFixed(1)}s"><circle cx="${x - 4}" cy="${top - 5}" r="${3 + p}" fill="${WHITE}" ${O(.9)}/><circle cx="${x + 3}" cy="${top - 6}" r="${2.5 + p}" fill="${WHITE}" ${O(.9)}/></g>`;
+    }
+    if (n >= 100) {
+      inner += `<rect x="-5" y="136" width="210" height="6" rx="3" fill="${DARK}" ${O(1)}/><circle cx="4" cy="139" r="3" fill="${SAND}" ${O(.8)}/><circle cx="196" cy="139" r="3" fill="${SAND}" ${O(.8)}/>`;
+      for (let i = 0; i < 4; i++) inner += `<g class="chugRev" style="animation-delay:${(i * 2.2).toFixed(1)}s">${cookie1930(0, 130, 4)}</g>`;
+    }
+    if (n >= 200) {
+      const z = `<ellipse cx="0" cy="0" rx="22" ry="9" fill="${RED}" ${O(1.3)}/><ellipse cx="-6" cy="-3" rx="10" ry="3" fill="${WHITE}" opacity=".6"/><rect x="-5" y="7" width="10" height="5" fill="${DARK}" ${O(.9)}/><line x1="0" y1="12" x2="0" y2="22" ${O(.8)}/><rect x="-10" y="20" width="20" height="10" rx="2" fill="${WHITE}" ${O(1)}/>${cookie1930(-2, 25, 3)}<path d="M -8,12 L -12,16 M 8,12 L 12,16" ${O(.7)}/>`;
+      inner += `<g transform="translate(60 28)"><g class="zeppelin">${z}</g></g>`;
+    }
+    if (n >= 500) {
+      inner += `<g transform="translate(160 100)"><g class="lift" style="animation-duration:5s"><polygon points="-4,0 -30,-40 30,-40 4,0" fill="${MUST}" opacity=".35"/></g></g>`;
+      inner += `<circle class="sparkle" style="animation-delay:.3s" cx="100" cy="96" r="2.5" fill="${WHITE}"/>`;
     }
     return svgWrap(inner);
   }
@@ -704,17 +769,36 @@
     inner += `<path d="M -10,128 Q 40,36 100,42 Q 160,48 210,128 Z" fill="#a5854f" ${O(1.6)}/><path d="M 30,128 Q 70,68 100,58 Q 130,68 170,128 Z" fill="${BROWN}" ${O(1)}/>`;
     if (n >= 10) {
       const wheel = `<circle cx="100" cy="48" r="8" fill="${SAND}" ${O(1.2)}/><line x1="92" y1="48" x2="108" y2="48" ${O(1)}/><line x1="100" y1="40" x2="100" y2="56" ${O(1)}/>`;
-      inner += `<g stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"><line x1="84" y1="42" x2="76" y2="90"/><line x1="116" y1="42" x2="124" y2="90"/><line x1="80" y1="58" x2="120" y2="58"/><line x1="78" y1="74" x2="122" y2="74"/></g>${spinAround(100, 48, 4, wheel)}<line x1="100" y1="56" x2="100" y2="90" stroke="${INK}" stroke-width="1" stroke-dasharray="3 2"/>`;
+      inner += `<g stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"><line x1="84" y1="42" x2="76" y2="90"/><line x1="116" y1="42" x2="124" y2="90"/><line x1="80" y1="58" x2="120" y2="58"/><line x1="78" y1="74" x2="122" y2="74"/></g>${spinAround(100, 48, n >= 100 ? 2.5 : 4, wheel)}<line x1="100" y1="56" x2="100" y2="90" stroke="${INK}" stroke-width="1" stroke-dasharray="3 2"/>`;
+    }
+    if (n >= 500) {
+      for (const [x, y] of [[36, 96], [160, 98], [60, 72], [140, 70]]) inner += `<polygon class="glow" style="animation-delay:${(x % 5) * .3}s" points="${x},${y - 8} ${x + 6},${y - 2} ${x + 4},${y + 6} ${x - 4},${y + 6} ${x - 6},${y - 2}" fill="${SUN}" ${O(.9)}/>`;
     }
     inner += `<path d="M 80,128 L 80,102 A 20,20 0 0 1 120,102 L 120,128 Z" fill="${INK}"/>`;
     inner += `<rect x="74" y="98" width="7" height="30" fill="${MUST}" ${O(1.1)}/><rect x="119" y="98" width="7" height="30" fill="${MUST}" ${O(1.1)}/><rect x="70" y="94" width="60" height="6" fill="${MUST}" ${O(1.1)}/>`;
     inner += `<circle cx="100" cy="106" r="3" fill="${SUN}" class="glow"/>`;
+    if (n >= 25) {
+      inner += `<path d="M 150,128 L 150,114 A 9,9 0 0 1 168,114 L 168,128 Z" fill="${INK}"/><rect x="147" y="112" width="4" height="16" fill="${MUST}" ${O(.9)}/><rect x="167" y="112" width="4" height="16" fill="${MUST}" ${O(.9)}/><rect x="145" y="110" width="28" height="4" fill="${MUST}" ${O(.9)}/><circle cx="159" cy="118" r="2.2" fill="${SUN}" class="glow"/>`;
+    }
+    if (n >= 50) {
+      for (const [x, y, r] of [[54, 124, 5], [63, 125, 4], [58, 118, 4], [47, 126, 3.5]]) inner += `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a65a" ${O(.9)}/>`;
+      inner += `<rect x="40" y="104" width="3" height="22" fill="${BROWN}" ${O(.9)}/><line x1="41.5" y1="104" x2="58" y2="112" ${O(.9)}/><line x1="58" y1="112" x2="58" y2="120" stroke="${INK}" stroke-width=".8"/><circle cx="58" cy="122" r="2.5" fill="${SAND}" ${O(.8)}/>`;
+    }
+    if (n >= 100) {
+      inner += `<g transform="translate(44 66)"><g class="boom"><circle r="12" fill="${SUN}" ${O(1.2)}/><circle r="6" fill="${WHITE}"/></g></g><rect x="38" y="84" width="3" height="10" fill="${RED}" ${O(.8)}/>`;
+    }
     inner += `<line x1="100" y1="131" x2="200" y2="131" ${O(1.1)}/><line x1="100" y1="137" x2="200" y2="137" ${O(1.1)}/>`;
     for (let x = 104; x < 200; x += 12) inner += `<rect x="${x}" y="129" width="3" height="10" fill="${BROWN}" ${O(.7)}/>`;
-    const carts = Math.min(1 + Math.floor(n / 10), 5);
-    for (let i = 0; i < carts; i++) {
-      const x = 124 + i * 16;
-      inner += `<polygon points="${x - 7},116 ${x + 7},116 ${x + 5},129 ${x - 5},129" fill="${RED}" ${O(1.1)}/><circle cx="${x - 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x + 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x - 3}" cy="115" r="2.6" fill="#d9a65a" ${O(.8)}/><circle cx="${x + 2.5}" cy="114" r="3" fill="#d9a65a" ${O(.8)}/><circle cx="${x}" cy="117" r="2.4" fill="#d9a65a" ${O(.8)}/>`;
+    const carts = Math.min(1 + Math.floor(n / 10), n >= 100 ? 6 : 5);
+    if (n < 200) {
+      for (let i = 0; i < carts; i++) {
+        const x = 122 + i * 15;
+        inner += `<polygon points="${x - 6.5},116 ${x + 6.5},116 ${x + 5},129 ${x - 5},129" fill="${RED}" ${O(1.1)}/><circle cx="${x - 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x + 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x - 3}" cy="115" r="2.6" fill="#d9a65a" ${O(.8)}/><circle cx="${x + 2.5}" cy="114" r="3" fill="#d9a65a" ${O(.8)}/><circle cx="${x}" cy="117" r="2.4" fill="#d9a65a" ${O(.8)}/>`;
+      }
+    } else {
+      const wagon = (x) => `<polygon points="${x - 8},114 ${x + 8},114 ${x + 6},129 ${x - 6},129" fill="${MUST}" ${O(1.1)}/><circle cx="${x - 4}" cy="132" r="2.6" fill="${DARK}" ${O(.8)}/><circle cx="${x + 4}" cy="132" r="2.6" fill="${DARK}" ${O(.8)}/><circle cx="${x - 3}" cy="112" r="3" fill="#d9a65a" ${O(.8)}/><circle cx="${x + 3}" cy="112" r="3" fill="#d9a65a" ${O(.8)}/>`;
+      const loco = `<rect x="-12" y="104" width="20" height="25" rx="2" fill="${RED}" ${O(1.2)}/><rect x="-16" y="114" width="30" height="15" rx="2" fill="${DARK}" ${O(1.1)}/><rect x="-2" y="94" width="9" height="12" fill="${DARK}" ${O(1)}/><circle cx="2.5" cy="88" r="4" fill="${WHITE}" ${O(.9)}/><circle cx="-8" cy="132" r="4" fill="${DARK}" ${O(1)}/><circle cx="-8" cy="132" r="1.5" fill="${SAND}" ${O(.7)}/><circle cx="6" cy="132" r="4" fill="${DARK}" ${O(1)}/><circle cx="6" cy="132" r="1.5" fill="${SAND}" ${O(.7)}/><circle cx="14" cy="108" r="3" fill="${SUN}" ${O(.9)}/>`;
+      inner += `<g class="chug">${loco}${wagon(32)}${wagon(52)}</g>`;
     }
     const rnd = seeded(n + 3), rocks = Math.min(2 + Math.floor(n / 5), 8);
     for (let i = 0; i < rocks; i++) {
@@ -728,19 +812,25 @@
   function cursorSvg(n) {
     let inner = SKY1930 + sun(172, 24) + ground();
     inner += cookie1930(100, 80, 24);
-    const k = Math.min(n, 12);
-    for (let i = 0; i < k; i++) {
-      const a = (i / k) * Math.PI * 2, x = 100 + Math.cos(a) * 54, y = 80 + Math.sin(a) * 54;
-      inner += `<g class="pulse" style="animation-delay:${(i * .2).toFixed(1)}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI + 270).toFixed(1)})"><path d="M -1.5,1 Q -1.5,0 0,0 Q 1.5,0 1.5,1 L 1.5,8 Q 6,8 6.5,13 L 6.5,17 Q 6.5,20 3,20 L -3,20 Q -6.5,20 -6.5,17 L -6.5,12 Q -6.5,9 -1.5,9 Z" fill="${WHITE}" ${O(1.1)}/><path d="M -5,18 Q 0,20 5,18" fill="none" ${O(.8)}/></g>`;
-    }
+    const hand = (x, y, a, s = 1, d = 0) => `<g class="pulse" style="animation-delay:${d}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><path d="M -1.5,1 Q -1.5,0 0,0 Q 1.5,0 1.5,1 L 1.5,8 Q 6,8 6.5,13 L 6.5,17 Q 6.5,20 3,20 L -3,20 Q -6.5,20 -6.5,17 L -6.5,12 Q -6.5,9 -1.5,9 Z" fill="${WHITE}" ${O(1.1)} transform="scale(${s})"/><path d="M -5,18 Q 0,20 5,18" fill="none" ${O(.8)} transform="scale(${s})"/></g>`;
+    const ring = (count, r, s) => { let o = ''; for (let i = 0; i < count; i++) { const a = (i / count) * Math.PI * 2; o += hand(100 + Math.cos(a) * r, 80 + Math.sin(a) * r, a * 180 / Math.PI + 270, s, i * .2); } return o; };
+    inner += ring(Math.min(n, 12), 54, 1);
+    if (n >= 25) inner += ring(6, 38, .7);
+    if (n >= 50) inner += ring(10, 68, .8);
+    if (n >= 100) inner += [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a, b], i) => star4(100 + a * 30, 80 + b * 30, 2.6, MUST)).join('') ;
+    if (n >= 200) inner += spinAround(100, 80, 8, star4(100, 26, 3, WHITE) + star4(100, 134, 3, WHITE) + star4(46, 80, 3, WHITE) + star4(154, 80, 3, WHITE));
+    if (n >= 500) inner += `<circle cx="100" cy="80" r="36" fill="none" stroke="${SUN}" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>`;
     return svgWrap(inner);
   }
 
   function bankSvg(n) {
     let inner = SKY1930 + sun(172, 22) + cloud(40, 26, .8);
     inner += `<path d="M -10,150 L -10,122 Q 50,118 100,122 T 210,122 L 210,150 Z" fill="${DARK}" ${O()}/>`;
+    if (n >= 50) {
+      inner += `<rect x="10" y="108" width="26" height="12" rx="2" fill="${TEAL}" ${O(1.1)}/><path d="M 13,108 L 16,100 L 26,100 L 29,108 Z" fill="${TEAL}" ${O(1.1)}/><rect x="17" y="101" width="7" height="5" fill="${WHITE}" ${O(.7)}/><circle cx="16" cy="121" r="3.5" fill="${DARK}" ${O(.9)}/><circle cx="30" cy="121" r="3.5" fill="${DARK}" ${O(.9)}/><rect x="21" y="110" width="6" height="3" fill="${SUN}" ${O(.6)}/>`;
+    }
     inner += `<rect x="20" y="118" width="160" height="6" fill="${SAND}" ${O(1.1)}/><rect x="28" y="112" width="144" height="6" fill="${CREAM}" ${O(1.1)}/>`;
-    inner += `<rect x="44" y="70" width="112" height="42" fill="${CREAM}" ${O(1.4)}/>`;
+    inner += `<rect x="44" y="70" width="112" height="42" fill="${n >= 200 ? '#f0dca0' : CREAM}" ${O(1.4)}/>`;
     for (let i = 0; i < 4; i++) {
       const x = 52 + i * 28;
       inner += `<rect x="${x}" y="72" width="8" height="40" fill="${WHITE}" ${O(1.1)}/><rect x="${x - 2}" y="70" width="12" height="3" fill="${SAND}" ${O(.8)}/><rect x="${x - 2}" y="112" width="12" height="3" fill="${SAND}" ${O(.8)}/>`;
@@ -749,20 +839,28 @@
       const spokes = `<line x1="100" y1="86" x2="100" y2="110" ${O(1.2)}/><line x1="88" y1="98" x2="112" y2="98" ${O(1.2)}/>`;
       inner += `<circle cx="100" cy="98" r="12" fill="${DARK}" ${O(1.2)}/>${spinAround(100, 98, 6, spokes)}<circle cx="100" cy="98" r="4" fill="${SAND}" ${O(.9)}/>`;
     }
-    inner += `<polygon points="38,70 100,40 162,70" fill="${SAND}" ${O(1.5)}/>${cookie1930(100, 60, 6)}`;
-    const stacks = Math.min(1 + Math.floor(n / 5), 6);
+    if (n >= 50) {
+      inner += `<path d="M 72,70 A 28,22 0 0 1 128,70 Z" fill="${TEAL}" ${O(1.4)}/><rect x="98" y="36" width="3" height="14" fill="${INK}"/><polygon points="101,36 114,39 101,44" fill="${RED}" ${O(.8)}/>`;
+    }
+    inner += `<polygon points="38,70 100,40 162,70" fill="${n >= 200 ? SUN : SAND}" ${O(1.5)}/>`;
+    inner += n >= 200 ? spinAround(100, 60, 5, `<circle cx="100" cy="60" r="7" fill="${SUN}" ${O(1.2)}/><circle cx="100" cy="60" r="3" fill="none" ${O(.8)}/>`) : cookie1930(100, 60, 6);
+    const stacks = Math.min(1 + Math.floor(n / 5), n >= 500 ? 10 : 6);
     const stack = (x, cnt) => { let s = ''; for (let j = 0; j < cnt; j++) s += `<ellipse cx="${x}" cy="${122 - j * 3}" rx="6" ry="2.4" fill="${SUN}" ${O(.8)}/>`; return s; };
     for (let i = 0; i < stacks; i++) {
       const left = i % 2 === 0, idx = Math.floor(i / 2), x = left ? 9 + idx * 9 : 191 - idx * 9;
       inner += stack(x, 3 + idx * 2 + (i % 3)) + star4(x + 4, 106 - idx * 6, 2.2, WHITE);
     }
+    if (n >= 25) for (let i = 0; i < (n >= 100 ? 7 : 3); i++) inner += `<g transform="translate(${[58, 100, 142, 78, 120, 48, 152][i]} 44)"><g class="coinfall" style="animation-delay:${(i * .5).toFixed(1)}s"><ellipse cx="0" cy="0" rx="3.5" ry="2.8" fill="${SUN}" ${O(.8)}/><line x1="0" y1="-1.5" x2="0" y2="1.5" ${O(.6)}/></g></g>`;
+    if (n >= 100) inner += `<g transform="translate(178 104)"><g class="bobBy"><path d="M -6,0 Q -9,-8 -4,-10 L -2,-14 L 2,-14 L 4,-10 Q 9,-8 6,0 Q 5,6 0,6 Q -5,6 -6,0 Z" fill="${SAND}" ${O(1)}/><text x="0" y="3" text-anchor="middle" font-size="6" fill="${INK}" font-family="serif">$</text></g></g>`;
+    if (n >= 500) for (let i = 0; i < 6; i++) inner += `<circle class="sparkle" style="animation-delay:${(i * .4).toFixed(1)}s" cx="${[30, 70, 130, 170, 100, 50][i]}" cy="${[50, 90, 92, 52, 108, 40][i]}" r="2.4" fill="${WHITE}"/>`;
     return svgWrap(inner);
   }
 
   function templeSvg(n) {
     let inner = SKY1930 + sun(172, 22) + cloud(40, 26, .8);
     inner += `<path d="M -10,150 L -10,126 Q 50,122 100,126 T 210,126 L 210,150 Z" fill="${BROWN}" ${O()}/>`;
-    const lv = Math.min(2 + Math.floor(n / 20), 5);
+    if (n >= 500) inner += `<g transform="translate(100 0)"><polygon class="beam" points="0,0 -34,150 34,150" fill="${SUN}"/></g>`;
+    const lv = Math.min(2 + Math.floor(n / 20), n >= 500 ? 6 : 5);
     let w = 150, y = 128;
     for (let i = 0; i < lv; i++) {
       y -= 16;
@@ -771,13 +869,17 @@
       w -= 28;
     }
     inner += `<rect x="90" y="${y - 14}" width="20" height="14" fill="${BROWN}" ${O(1.1)}/><polygon points="85,${y - 14} 100,${y - 25} 115,${y - 14}" fill="${RED}" ${O(1.1)}/>`;
+    if (n >= 100) inner += `<g class="glow">${cookie1930(100, y - 32, 6)}</g>`;
+    if (n >= 200) for (const sx of [40, 160]) inner += `<rect x="${sx - 2}" y="112" width="4" height="14" fill="${DARK}" ${O(.8)}/><g transform="translate(${sx} 108)"><g class="smoke"><circle r="3" fill="${WHITE}" ${O(.8)}/><circle cx="3" cy="-3" r="2.4" fill="${WHITE}" ${O(.8)}/></g></g>`;
+    if (n >= 500) inner += spinAround(100, 70, 10, star4(100, 34, 3, WHITE) + star4(100, 106, 3, WHITE) + star4(56, 70, 3, MUST) + star4(144, 70, 3, MUST));
     return svgWrap(inner);
   }
 
   function towerSvg(n) {
     let inner = SKY1930 + `<rect x="0" y="0" width="200" height="150" fill="${SKYC}"/>` + cloud(40, 26, .8) + star4(172, 22, 5, SUN);
+    if (n >= 50) inner += `<circle cx="168" cy="24" r="9" fill="${CREAM}" ${O(1.2)}/><circle cx="164" cy="22" r="2" fill="${SAND}"/><circle cx="171" cy="27" r="1.5" fill="${SAND}"/>`;
     inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${GREEN}" ${O()}/>`;
-    const floors = Math.min(2 + Math.floor(n / 10), 5);
+    const floors = Math.min(2 + Math.floor(n / 10), n >= 500 ? 6 : 5);
     let y = 128;
     for (let i = 0; i < floors; i++) {
       y -= 18;
@@ -786,20 +888,32 @@
     inner += `<ellipse cx="100" cy="${y}" rx="36" ry="5" fill="${DARK}" ${O(1.2)}/><polygon points="72,${y} 100,${y - 34} 128,${y}" fill="${RED}" ${O(1.4)}/><circle cx="100" cy="${y - 34}" r="3" fill="${SUN}" ${O(.9)}/>`;
     const stars = star4(100, y - 22, 3, WHITE) + star4(100, y + 26, 2.4, MUST) + star4(70, y + 2, 2.4, MUST) + star4(130, y + 2, 2.4, MUST);
     inner += spinAround(100, y + 2, 7, stars);
+    if (n >= 50) inner += spinAround(100, y + 2, 11, star4(100, y - 30, 2.4, ROSE) + star4(100, y + 34, 2.4, ROSE) + star4(62, y + 2, 2.4, ROSE) + star4(138, y + 2, 2.4, ROSE), true);
+    if (n >= 100) inner += `<polygon class="blink" style="animation-delay:.4s" points="150,30 144,48 150,48 146,64 158,44 151,44 156,30" fill="${SUN}" ${O(1)}/>`;
+    if (n >= 200) {
+      const witch = `<line x1="-10" y1="0" x2="12" y2="0" ${O(1.2)}/><path d="M 10,-2 L 16,-3 L 16,3 L 10,2 Z" fill="${MUST}" ${O(.8)}/><ellipse cx="0" cy="-6" rx="4.5" ry="5.5" fill="${TEAL}" ${O(1)}/><circle cx="0" cy="-12" r="3.5" fill="${SKIN}" ${O(.9)}/><polygon points="-6,-13 6,-13 0,-24" fill="${TEAL}" ${O(.9)}/><circle cx="-1" cy="-12" r=".7" fill="${INK}"/><circle cx="2" cy="-12" r=".7" fill="${INK}"/>`;
+      inner += `<g class="fly"><g transform="translate(0 44)">${witch}</g></g>`;
+    }
+    if (n >= 500) inner += `<g transform="translate(100 ${y})"><polygon class="beam" points="0,0 -40,120 40,120" fill="${TEAL}"/></g>`;
     return svgWrap(inner);
   }
 
   function rocketSvg(n) {
     let inner = SKY1930 + `<circle cx="168" cy="24" r="10" fill="${CREAM}" ${O(1.3)}/><circle cx="164" cy="22" r="2.2" fill="${SAND}"/><circle cx="172" cy="28" r="1.6" fill="${SAND}"/>` + cloud(40, 26, .8);
+    if (n >= 500) inner += `<path d="M 158,22 A 10,10 0 0 1 178,22 Z" fill="${TEAL}" ${O(1)}/><rect x="164" y="10" width="2" height="12" fill="${INK}"/><polygon points="166,10 174,12 166,15" fill="${RED}" ${O(.6)}/>`;
     inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${DARK}" ${O()}/>`;
     const k = Math.min(1 + Math.floor(n / 10), 3);
     for (let i = 0; i < k; i++) {
       const x = 50 + i * 50, b = 124, h = 52 + (i === 0 ? 10 : 0);
       inner += `<rect x="${x - 18}" y="${b}" width="36" height="5" fill="${DARK}" ${O(1)}/><rect x="${x + 18}" y="${b - 50}" width="4" height="50" fill="${INK}" ${O(.8)}/><line x1="${x + 12}" y1="${b - 42}" x2="${x + 22}" y2="${b - 42}" ${O(1)}/><line x1="${x + 12}" y1="${b - 22}" x2="${x + 22}" y2="${b - 22}" ${O(1)}/>`;
-      inner += `<polygon class="flame" style="animation-delay:${(i * .1).toFixed(1)}s" points="${x - 6},${b - 4} ${x},${b + 9} ${x + 6},${b - 4}" fill="${SUN}" ${O(.9)}/>`;
-      inner += `<polygon points="${x - 9},${b - 14} ${x - 18},${b - 3} ${x - 9},${b - 4}" fill="${RED}" ${O(1.1)}/><polygon points="${x + 9},${b - 14} ${x + 18},${b - 3} ${x + 9},${b - 4}" fill="${RED}" ${O(1.1)}/>`;
-      inner += `<path d="M ${x - 9},${b - 4} L ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} L ${x + 9},${b - 4} Z" fill="${WHITE}" ${O(1.4)}/>`;
-      inner += `<path d="M ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} Z" fill="${RED}" ${O(1.2)}/><circle cx="${x}" cy="${b - h + 28}" r="4.2" fill="${TEAL}" ${O(1)}/><circle cx="${x - 5}" cy="${b - 14}" r=".9" fill="${INK}"/><circle cx="${x + 5}" cy="${b - 14}" r=".9" fill="${INK}"/><circle cx="${x - 5}" cy="${b - 8}" r=".9" fill="${INK}"/><circle cx="${x + 5}" cy="${b - 8}" r=".9" fill="${INK}"/>`;
+      if (n >= 25) inner += `<g class="smoke" style="animation-delay:${(i * .8).toFixed(1)}s"><circle cx="${x - 10}" cy="${b - 2}" r="5" fill="${WHITE}" ${O(.8)}/><circle cx="${x + 8}" cy="${b - 3}" r="4" fill="${WHITE}" ${O(.8)}/></g>`;
+      const body = `<polygon class="flame" style="animation-delay:${(i * .1).toFixed(1)}s" points="${x - 6},${b - 4} ${x},${b + 9} ${x + 6},${b - 4}" fill="${SUN}" ${O(.9)}/><polygon points="${x - 9},${b - 14} ${x - 18},${b - 3} ${x - 9},${b - 4}" fill="${RED}" ${O(1.1)}/><polygon points="${x + 9},${b - 14} ${x + 18},${b - 3} ${x + 9},${b - 4}" fill="${RED}" ${O(1.1)}/><path d="M ${x - 9},${b - 4} L ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} L ${x + 9},${b - 4} Z" fill="${WHITE}" ${O(1.4)}/><path d="M ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} Z" fill="${RED}" ${O(1.2)}/><circle cx="${x}" cy="${b - h + 28}" r="4.2" fill="${TEAL}" ${O(1)}/><circle cx="${x - 5}" cy="${b - 14}" r=".9" fill="${INK}"/><circle cx="${x + 5}" cy="${b - 14}" r=".9" fill="${INK}"/>`;
+      inner += n >= 100 && i === 0 ? `<g transform="translate(${x} ${b})"><g class="lift"><g transform="translate(${-x} ${-b})">${body}</g></g></g>` : body;
+    }
+    if (n >= 50) inner += `<rect x="14" y="100" width="3" height="24" fill="${INK}" ${O(.8)}/><polygon points="17,100 30,103 17,107" fill="${RED}" ${O(.8)}/><rect x="182" y="104" width="10" height="20" fill="${SAND}" ${O(1)}/><rect x="180" y="102" width="14" height="4" fill="${DARK}" ${O(.8)}/>`;
+    if (n >= 200) {
+      const ufo = `<ellipse cx="0" cy="4" rx="16" ry="6" fill="${SAND}" ${O(1.2)}/><path d="M -8,2 A 8,8 0 0 1 8,2 Z" fill="${TEAL}" ${O(1)}/><circle class="blink" style="animation-delay:.2s" cx="-9" cy="5" r="1.6" fill="${SUN}"/><circle class="blink" style="animation-delay:.8s" cx="0" cy="7" r="1.6" fill="${SUN}"/><circle class="blink" style="animation-delay:1.3s" cx="9" cy="5" r="1.6" fill="${SUN}"/>`;
+      inner += `<g transform="translate(100 30)"><g class="swingBy">${ufo}</g></g>`;
     }
     return svgWrap(inner);
   }
@@ -808,6 +922,10 @@
     let inner = `<rect width="200" height="150" fill="#dfe3d2"/>` + `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${BROWN}" ${O()}/>`;
     inner += `<rect x="30" y="48" width="140" height="4" fill="${BROWN}" ${O(1)}/>`;
     [TEAL, ROSE, TEAL, MUST, '#8a6aa6'].forEach((c, i) => { inner += `<rect x="${40 + i * 26}" y="${36 + (i % 2) * 3}" width="10" height="${12 + (i % 2) * 3}" rx="3" fill="${c}" ${O(1)}/>`; });
+    if (n >= 100) {
+      inner += `<rect x="30" y="24" width="140" height="3" fill="${BROWN}" ${O(1)}/>`;
+      [MUST, TEAL, ROSE].forEach((c, i) => { inner += `<circle cx="${50 + i * 50}" cy="16" r="6" fill="${c}" ${O(1)}/><rect x="${47 + i * 50}" y="8" width="6" height="3" fill="${DARK}" ${O(.7)}/>`; });
+    }
     inner += `<rect x="20" y="110" width="160" height="6" fill="${BROWN}" ${O(1.1)}/><rect x="26" y="116" width="6" height="12" fill="${DARK}" ${O(.9)}/><rect x="168" y="116" width="6" height="12" fill="${DARK}" ${O(.9)}/>`;
     const k = Math.min(2 + Math.floor(n / 5), 6), cols = [TEAL, ROSE, TEAL, MUST, '#8a6aa6', '#c0607a'];
     for (let i = 0; i < k; i++) {
@@ -817,19 +935,28 @@
       inner += `<circle class="bubble" style="animation-delay:${(i * .4).toFixed(1)}s" cx="${x}" cy="107" r="1.5" fill="${WHITE}" ${O(.6)}/><circle class="bubble" style="animation-delay:${(i * .4 + .7).toFixed(1)}s" cx="${x + 2}" cy="108" r="1" fill="${WHITE}" ${O(.5)}/>`;
     }
     inner += `<rect x="150" y="102" width="24" height="4" fill="${RED}" ${O(.8)}/><rect x="152" y="98" width="18" height="4" fill="${TEAL}" ${O(.8)}/><rect x="151" y="94" width="20" height="4" fill="${MUST}" ${O(.8)}/>`;
+    if (n >= 50) {
+      inner += `<rect x="36" y="88" width="10" height="22" fill="${DARK}" ${O(1)}/><circle cx="41" cy="86" r="5" fill="${SAND}" ${O(1)}/><g class="blink" style="animation-delay:.3s"><path d="M 41,80 L 37,74 L 41,76 L 38,70" fill="none" stroke="${SUN}" stroke-width="1.4"/></g><g class="blink" style="animation-delay:1s"><path d="M 43,80 L 48,75 L 44,76 L 47,70" fill="none" stroke="${SUN}" stroke-width="1.4"/></g>`;
+    }
+    if (n >= 200) inner += `<g transform="translate(100 70)"><g class="bobBy" opacity=".55">${cookie1930(0, 0, 7)}</g></g>`;
+    if (n >= 500) inner += `<g class="glow"><path d="M 146,92 L 146,100 L 138,110 L 166,110 L 158,100 L 158,92 Z" fill="${GREEN}" ${O(1.1)}/></g>`;
     return svgWrap(inner);
   }
 
   function portalSvg(n) {
-    const k = Math.min(n, 10);
+    const k = Math.min(n, 10), big = n >= 500;
     let inner = `<rect width="200" height="150" fill="#3a2a4a"/>`;
     inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="#2a1e38" ${O()}/>`;
     inner += `<defs><radialGradient id="pg"><stop offset="0%" stop-color="${WHITE}"/><stop offset="55%" stop-color="#b8a0d8"/><stop offset="100%" stop-color="#4a3a6a"/></radialGradient></defs>`;
     inner += `<ellipse cx="100" cy="124" rx="50" ry="7" fill="${SAND}" ${O(1.1)}/>`;
-    inner += `<ellipse class="pulse" cx="100" cy="80" rx="34" ry="46" fill="url(#pg)" ${O(1.6)}/>`;
-    inner += `<ellipse class="pulse" style="animation-delay:.5s" cx="100" cy="80" rx="24" ry="34" fill="none" ${O(1.2)}/>`;
-    inner += `<ellipse class="pulse" style="animation-delay:1s" cx="100" cy="80" rx="14" ry="22" fill="none" ${O(1)}/>`;
-    inner += spinAround(100, 80, 8, star4(100, 36, 3, SUN) + star4(100, 124, 2.4, SUN) + star4(62, 80, 2.4, WHITE) + star4(138, 80, 3, WHITE));
+    const rx = big ? 42 : 34, ry = big ? 54 : 46;
+    inner += `<ellipse class="pulse" cx="100" cy="80" rx="${rx}" ry="${ry}" fill="url(#pg)" ${O(1.6)}/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:.5s" cx="100" cy="80" rx="${rx * .7}" ry="${ry * .74}" fill="none" ${O(1.2)}/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:1s" cx="100" cy="80" rx="${rx * .4}" ry="${ry * .48}" fill="none" ${O(1)}/>`;
+    inner += spinAround(100, 80, n >= 25 ? 5 : 8, star4(100, 36, 3, SUN) + star4(100, 124, 2.4, SUN) + star4(62, 80, 2.4, WHITE) + star4(138, 80, 3, WHITE));
+    if (n >= 50) for (const [x, y, d] of [[66, 50, 0], [134, 50, .7], [60, 110, 1.3]]) inner += `<g class="blink" style="animation-delay:${d}s"><path d="M ${x},${y} L ${x + 6},${y + 6} L ${x + 3},${y + 8} L ${x + 10},${y + 16}" fill="none" stroke="${SUN}" stroke-width="1.4"/></g>`;
+    if (n >= 100) inner += `<g class="swingBy"><g transform="translate(100 80)">${cookie1930(0, 0, 6)}</g></g>`;
+    if (n >= 200) for (const x of [40, 160]) inner += `<ellipse class="pulse" style="animation-delay:${x < 100 ? .8 : 1.4}s" cx="${x}" cy="88" rx="9" ry="13" fill="url(#pg)" ${O(1)}/>`;
     for (let i = 0; i < k; i++) {
       const side = i % 2 === 0 ? -1 : 1, idx = Math.floor(i / 2), x = 100 + side * (52 + idx * 11);
       inner += `<rect x="${x - 3.5}" y="${112 - idx * 2}" width="7" height="${16 + idx * 2}" rx="1.5" fill="${SAND}" ${O(1)}/><circle class="glow" style="animation-delay:${(i * .3).toFixed(1)}s" cx="${x}" cy="${118}" r="1.4" fill="${SUN}"/>`;
@@ -847,6 +974,12 @@
     inner += gear(36, 104, 20) + gear(164, 104, 20, true) + gear(36, 58, 12, true);
     if (n >= 25) inner += gear(164, 58, 12);
     if (n >= 100) inner += gear(100, 18, 10, true);
+    if (n >= 500) inner += gear(64, 18, 8) + gear(136, 18, 8, true);
+    if (n >= 50) {
+      inner += `<rect x="168" y="40" width="22" height="4" fill="${BROWN}" ${O(.9)}/><rect x="168" y="76" width="22" height="4" fill="${BROWN}" ${O(.9)}/><path d="M 170,44 L 188,44 L 180,58 L 188,76 L 170,76 L 178,58 Z" fill="${WHITE}" ${O(1)}/><path d="M 173,46 L 185,46 L 179,56 Z" fill="${SUN}" ${O(.6)}/><path d="M 175,74 L 181,66 L 183,74 Z" fill="${SUN}" ${O(.6)}/>`;
+    }
+    if (n >= 100) for (const [d, y] of [[0, 30], [4, 44], [8, 22]]) inner += `<g class="fly" style="animation-delay:${d}s"><g transform="translate(0 ${y})"><rect x="-5" y="-6" width="10" height="12" fill="${WHITE}" ${O(.8)} transform="rotate(20)"/><line x1="-3" y1="-2" x2="3" y2="-2" stroke="${INK}" stroke-width=".6"/><line x1="-3" y1="1" x2="3" y2="1" stroke="${INK}" stroke-width=".6"/></g></g>`;
+    if (n >= 200) inner += `<circle cx="160" cy="20" r="11" fill="${CREAM}" ${O(1.2)}/><line x1="160" y1="20" x2="160" y2="13" ${O(.9)}/><line x1="160" y1="20" x2="165" y2="20" ${O(.9)}/>`;
     inner += `<circle cx="100" cy="82" r="38" fill="${CREAM}" ${O(2.2)}/><circle cx="100" cy="82" r="33" fill="none" ${O(.8)}/>`;
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6;
@@ -861,6 +994,7 @@
     const rnd = seeded(99);
     let inner = `<rect width="200" height="150" fill="#2a2016"/>`;
     for (let i = 0; i < 30; i++) inner += `<circle cx="${(rnd() * 200).toFixed(0)}" cy="${(rnd() * 150).toFixed(0)}" r="${(rnd() * .9 + .3).toFixed(1)}" fill="${CREAM}" opacity="${(rnd() * .6 + .3).toFixed(1)}"/>`;
+    if (n >= 500) inner += spinAround(100, 80, 30, `<ellipse cx="100" cy="80" rx="90" ry="40" fill="none" stroke="${MUST}" stroke-width="1.2" opacity=".5"/><ellipse cx="100" cy="80" rx="90" ry="40" fill="none" stroke="${TEAL}" stroke-width="1" opacity=".4" transform="rotate(60 100 80)"/>`);
     let rays = '';
     for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; rays += `<line x1="${(100 + Math.cos(a) * 24).toFixed(1)}" y1="${(80 + Math.sin(a) * 24).toFixed(1)}" x2="${(100 + Math.cos(a) * (i % 2 ? 34 : 42)).toFixed(1)}" y2="${(80 + Math.sin(a) * (i % 2 ? 34 : 42)).toFixed(1)}" stroke="${SUN}" stroke-width="1.6" stroke-linecap="round"/>`; }
     inner += rays + `<circle cx="100" cy="80" r="18" fill="${SUN}" ${O(1.6)}/><ellipse cx="94" cy="77" rx="1.3" ry="2" fill="${INK}"/><ellipse cx="106" cy="77" rx="1.3" ry="2" fill="${INK}"/><path d="M 94,85 Q 100,90 106,85" fill="none" ${O(1)}/>`;
@@ -868,31 +1002,54 @@
     for (let i = 0; i < orbits; i++) {
       const r = 36 + i * 13;
       inner += `<circle cx="100" cy="80" r="${r}" fill="none" ${O(.6)} opacity=".5"/>`;
-      inner += spinAround(100, 80, 6 + i * 4, `<circle cx="${100 + r}" cy="80" r="${3.5 + i}" fill="${cols[i]}" ${O(1)}/>`);
+      const planet = `<circle cx="${100 + r}" cy="80" r="${3.5 + i}" fill="${cols[i]}" ${O(1)}/>` + (n >= 200 && i === 1 ? `<ellipse cx="${100 + r}" cy="80" rx="8" ry="2.5" fill="none" ${O(.8)} transform="rotate(-20 ${100 + r} 80)"/><circle cx="${100 + r + 7}" cy="73" r="1.4" fill="${WHITE}" ${O(.6)}/>` : '');
+      inner += spinAround(100, 80, 6 + i * 4, planet);
     }
+    if (n >= 50) inner += `<g class="fly"><g transform="translate(0 30)"><circle r="4" fill="${WHITE}" ${O(1)}/><path d="M 4,-1 L 22,-4 L 4,2 Z" fill="${WHITE}" opacity=".6"/></g></g>`;
+    if (n >= 100) inner += `<g class="fly" style="animation-duration:5s;animation-delay:1s"><path d="M 0,0 L 18,-8" stroke="${WHITE}" stroke-width="1.6" stroke-linecap="round"/></g><g class="fly" style="animation-duration:6s;animation-delay:3.5s"><path d="M 0,0 L 14,-6" stroke="${SUN}" stroke-width="1.4" stroke-linecap="round"/></g>`;
     return svgWrap(inner);
   }
 
   function quantumSvg(n) {
     let inner = `<rect width="200" height="150" fill="#cfd6d8"/>`;
     inner += `<path d="M -10,150 L -10,126 Q 50,122 100,126 T 210,126 L 210,150 Z" fill="${DARK}" ${O()}/>`;
-    inner += `<rect x="56" y="128" width="8" height="4" fill="${INK}"/><rect x="136" y="128" width="8" height="4" fill="${INK}"/>`;
-    inner += `<rect x="52" y="54" width="96" height="74" rx="6" fill="${WHITE}" ${O(1.6)}/><rect x="52" y="54" width="96" height="13" rx="5" fill="${TEAL}" ${O(1.3)}/>`;
-    inner += `<circle cx="64" cy="60.5" r="3" fill="${RED}" ${O(.8)}/><circle cx="76" cy="60.5" r="3" fill="${CREAM}" ${O(.8)}/><rect x="118" y="58" width="22" height="5" rx="2.5" fill="${DARK}"/>`;
+    const oven = (x, s) => `<g transform="translate(${x} 0) scale(${s})"><rect x="56" y="128" width="8" height="4" fill="${INK}"/><rect x="136" y="128" width="8" height="4" fill="${INK}"/><rect x="52" y="54" width="96" height="74" rx="6" fill="${WHITE}" ${O(1.6)}/><rect x="52" y="54" width="96" height="13" rx="5" fill="${TEAL}" ${O(1.3)}/><circle cx="64" cy="60.5" r="3" fill="${RED}" ${O(.8)}/><circle cx="76" cy="60.5" r="3" fill="${CREAM}" ${O(.8)}/><rect x="118" y="58" width="22" height="5" rx="2.5" fill="${DARK}"/><rect x="64" y="118" width="72" height="4" rx="2" fill="${SAND}" ${O(.9)}/></g>`;
+    inner += oven(0, 1);
+    if (n >= 200) inner += oven(-17, .45) + oven(127, .45);
     inner += `<rect x="64" y="74" width="72" height="42" rx="4" fill="${INK}" ${O(1.1)}/>`;
-    const k = Math.min(3 + Math.floor(n / 10), 7);
+    const k = Math.min(3 + Math.floor(n / 10), n >= 500 ? 10 : 7);
     for (let i = 0; i < k; i++) inner += `<g class="blink" style="animation-delay:${(i * .25).toFixed(2)}s" opacity=".55"><circle cx="${(100 + Math.cos(i * 1.3) * 16).toFixed(1)}" cy="${(95 + Math.sin(i * 2.1) * 8).toFixed(1)}" r="10" fill="#d9a65a" ${O(1.2)} stroke-dasharray="2 2"/></g>`;
     inner += cookie1930(100, 95, 10);
-    for (let i = 0; i < 4; i++) inner += `<circle class="blink" style="animation-delay:${(i * .4 + .2).toFixed(1)}s" cx="${[68, 132, 84, 116][i]}" cy="${[44, 46, 40, 42][i]}" r="2.4" fill="${SUN}" ${O(.7)}/>`;
-    inner += `<rect x="64" y="118" width="72" height="4" rx="2" fill="${SAND}" ${O(.9)}/>`;
+    for (let i = 0; i < (n >= 50 ? 7 : 4); i++) inner += `<circle class="blink" style="animation-delay:${(i * .4 + .2).toFixed(1)}s" cx="${[68, 132, 84, 116, 60, 140, 100][i]}" cy="${[44, 46, 40, 42, 50, 52, 36][i]}" r="${i < 4 ? 2.4 : 1.8}" fill="${SUN}" ${O(.7)}/>`;
+    if (n >= 500) inner += `<g class="glow"><circle cx="100" cy="95" r="18" fill="none" stroke="${TEAL}" stroke-width="2" stroke-dasharray="3 3"/></g>`;
     return svgWrap(inner);
   }
 
   const SCENE_FN = { cursor:cursorSvg, grandma:grandmaSvg, farm:farmSvg, factory:factorySvg, mine:mineSvg, bank:bankSvg, temple:templeSvg, tower:towerSvg, rocket:rocketSvg, lab:labSvg, portal:portalSvg, time:timeSvg, cosmic:cosmicSvg, quantum:quantumSvg };
 
+  const TIERS = {
+    cursor: [[10,'灵巧之手'],[25,'双环光标'],[50,'三环光标'],[100,'星芒光标'],[200,'星轨光标'],[500,'无限光标']],
+    grandma: [[10,'彩旗小队'],[25,'烘焙合作社'],[100,'飞鸟传来祝福'],[200,'饼干狂欢节'],[500,'奶奶军团']],
+    farm: [[10,'围栏农场'],[25,'风车农场'],[50,'机械农场'],[100,'谷仓筒仓'],[200,'稻草人农场'],[500,'黄金麦田']],
+    factory: [[10,'东厂扩建'],[50,'西厂扩建'],[100,'巨型烟囱'],[200,'飞艇工坊'],[500,'探照灯工厂']],
+    mine: [[10,'井架矿井'],[25,'双井矿区'],[50,'机械化矿井'],[100,'深层矿场'],[200,'矿石列车'],[500,'晶饼矿脉']],
+    bank: [[10,'金库银行'],[25,'金币喷泉'],[50,'穹顶总行'],[100,'运钞车队'],[200,'黄金银行'],[500,'万贯金库']],
+    temple: [[10,'火把神庙'],[25,'多层神庙'],[50,'祈愿神庙'],[100,'金饼神像'],[200,'香火神庙'],[500,'天光神殿']],
+    tower: [[10,'双星塔'],[50,'月夜魔法塔'],[100,'雷鸣之塔'],[200,'女巫飞行队'],[500,'通天魔塔']],
+    rocket: [[10,'双箭发射场'],[25,'尾焰发射台'],[50,'登月旗阵'],[100,'火箭升空'],[200,'不明飞行物'],[500,'月球基地']],
+    lab: [[10,'五瓶实验室'],[25,'气泡实验室'],[50,'特斯拉线圈'],[100,'双层药架'],[200,'幽灵饼干'],[500,'魔法大锅']],
+    portal: [[10,'符文石阵'],[25,'高速传送'],[50,'闪电传送门'],[100,'穿越饼干'],[200,'多重传送门'],[500,'巨型传送门']],
+    time: [[10,'三齿轮'],[25,'四齿轮'],[50,'沙漏时计'],[100,'五齿轮'],[200,'怀表时计'],[500,'齿轮之王']],
+    cosmic: [[10,'双轨宇宙'],[25,'三轨宇宙'],[50,'彗星来访'],[100,'流星雨'],[200,'光环行星'],[500,'星系旋涡']],
+    quantum: [[10,'叠加态烤炉'],[25,'高密度叠加'],[50,'电光烤炉'],[100,'超量叠加'],[200,'三炉并行'],[500,'量子光环']],
+  };
+  const tierOf = (id, n) => { let t = null; for (const [th, label] of (TIERS[id] || [])) if (n >= th) t = label; return t; };
+
+  const prevTiers = {};
   function renderScene() {
     const key = BUILDINGS.map(b => state.owned[b.id]||0).join(',');
     if (key === sceneKey) return;
+    const first = !sceneKey;
     sceneKey = key;
     const scene = $('scene');
     scene.querySelectorAll('.plot').forEach(el => el.remove());
@@ -901,9 +1058,12 @@
       const owned = state.owned[b.id]||0;
       if (owned <= 0) continue;
       any = true;
+      const tier = tierOf(b.id, owned);
+      if (!first && tier && tier !== prevTiers[b.id]) toast(`🎬 ${b.name}扩建完成：${tier}！`);
+      prevTiers[b.id] = tier;
       const p = document.createElement('div');
       p.className = 'plot';
-      p.innerHTML = `${SCENE_FN[b.id](owned)}<div class="plabel">${b.name} ×${owned}</div>`;
+      p.innerHTML = `${SCENE_FN[b.id](owned)}<div class="plabel">${b.name}${tier ? ' · ' + tier : ''} ×${owned}</div>`;
       scene.appendChild(p);
     }
     $('sceneHint').style.display = any ? 'none' : '';

@@ -522,7 +522,7 @@
     [[[-8,-38,-14,-29],[8,-38,14,-29]], `<ellipse cx="0" cy="-29" rx="12" ry="2.5" fill="#cfcfcf"/>${cookieAt(0,-33,4.5)}`],
     [[[-8,-38,-15,-30,-8,-24],[8,-38,15,-30,8,-24]], ''],
   ];
-  function grandmaFig(i, x, y, s, delay) {
+  function grandmaFig(i, x, y, s, delay, feet = true) {
     const r = seeded(i * 7 + 1);
     const dress = DRESS[i % DRESS.length];
     const skin = '#f3c9a3', hair = i % 4 === 0 ? '#d8d8d8' : '#f4f4f4';
@@ -535,9 +535,9 @@
       return `<path d="M ${pts.join(' L ')}" stroke="${dress}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[a.length-2]}" cy="${a[a.length-1]}" r="2.6" fill="${skin}"/>`;
     }).join('');
     const glasses = i % 3 === 0 ? `<circle cx="-3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><circle cx="3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><line x1="-1" y1="-51" x2="1" y2="-51" stroke="#4a3a2a" stroke-width=".8"/>` : '';
-    return `<g class="gm" style="animation-delay:${delay}s" transform="translate(${x} ${y}) scale(${s}) rotate(${rot})">
-      <ellipse cx="-5" cy="0" rx="4.2" ry="2" fill="#4a3020"/><ellipse cx="5" cy="0" rx="4.2" ry="2" fill="#4a3020"/>
-      <path d="M -8,-44 L 8,-44 L 14,-8 Q 14,-5 11,-5 L -11,-5 Q -14,-5 -14,-8 Z" fill="${dress}"/>
+    return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${rot})"><g class="gm" style="animation-delay:${delay}s">
+      ${feet ? '<ellipse cx="-5" cy="-1" rx="4.2" ry="2" fill="#4a3020"/><ellipse cx="5" cy="-1" rx="4.2" ry="2" fill="#4a3020"/>' : ''}
+      <path d="M -8,-44 L 8,-44 L 14,-8 Q 14,-3 11,-3 L -11,-3 Q -14,-3 -14,-8 Z" fill="${dress}"/>
       <rect x="-6" y="-37" width="12" height="24" rx="2" fill="#fff" opacity=".85"/>
       <rect x="-8.5" y="-45" width="17" height="5" rx="2.5" fill="${dress}" stroke="#000" stroke-opacity=".15"/>
       ${armSvg}${prop}
@@ -548,15 +548,37 @@
       <path d="M -3,-47 Q 0,-44.5 3,-47" stroke="#a05a4a" stroke-width="1" fill="none" stroke-linecap="round"/>
       <circle cx="-5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/><circle cx="5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/>
       ${glasses}
-    </g>`;
+    </g></g>`;
   }
   function grandmaSvg(n) {
-    const total = Math.min(n, 10);
-    const back = total > 5 ? 5 : 0, front = total - back;
-    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#4f8a3a"/><rect x="0" y="124" width="200" height="4" fill="#6aa84a"/>`;
-    for (let i = 0; i < back; i++) inner += grandmaFig(i + 5, 28 + i * 36, 124, .78, (i * .4).toFixed(2));
-    for (let i = 0; i < front; i++) inner += grandmaFig(i, front === 1 ? 100 : 30 + i * (140 / (front - 1)), 146, 1.05, (i * .5 + .2).toFixed(2));
-    return svgWrap(inner);
+    const shown = Math.min(n, 60);
+    const perRow = shown <= 1 ? 1 : Math.min(Math.ceil(Math.sqrt(shown * 1.8)), 12);
+    const rows = Math.ceil(shown / perRow);
+    const COL_GAP = 30, ROW_GAP = 40, FRONT_Y = 100, RATIO = .95;
+    const rnd = seeded(7);
+    const figs = [];
+    for (let i = 0; i < shown; i++) {
+      const r = Math.floor(i / perRow);
+      const inRow = Math.min(perRow, shown - r * perRow);
+      const c = i % perRow;
+      const s = Math.max(1 - r * .05, .7);
+      const x = (c - (inRow - 1) / 2 + (r % 2 ? .5 : 0)) * COL_GAP + (rnd() * 6 - 3);
+      figs.push(grandmaFig(i, x.toFixed(1), FRONT_Y - r * ROW_GAP, s.toFixed(2), ((r * .3 + c * .17) % 2).toFixed(2), r === 0));
+    }
+    const backFeet = FRONT_Y - (rows - 1) * ROW_GAP;
+    const backTop = backFeet - 66 * Math.max(1 - (rows - 1) * .05, .7);
+    const horizon = backFeet - 8;
+    let W = Math.max(perRow * COL_GAP + 50, 100) + (rows - 1) * 8, H = W * RATIO;
+    const needH = 108 - backTop + 20;
+    if (H < needH) { H = needH; W = H / RATIO; }
+    if (n > 60) { W *= 1 + Math.min(Math.log10(n / 60), 1.5) * .5; H = W * RATIO; }
+    const left = -W / 2, top = 108 - H;
+    const sunR = Math.max(W * .05, 6), sunX = left + W * .86, sunY = top + H * .16;
+    const inner = `<rect x="-5000" y="-5000" width="10000" height="10000" fill="#2a3a5a"/>`
+      + `<rect x="-5000" y="${horizon}" width="10000" height="6000" fill="#4f8a3a"/><rect x="-5000" y="${horizon}" width="10000" height="3" fill="#6aa84a"/>`
+      + `<circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${sunR.toFixed(1)}" fill="#ffd86b" opacity=".95"/><circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${(sunR*1.7).toFixed(1)}" fill="#ffd86b" opacity=".18"/>`
+      + figs.join('');
+    return `<svg viewBox="${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
   }
 
   const wheat = (x, y, h) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="#a9842b" stroke-width="1.4"/><ellipse cx="${x-2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x+2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x}" cy="${y-h}" rx="1.9" ry="3.8" fill="#f0c84a"/></g>`;

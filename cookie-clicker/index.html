@@ -50,6 +50,26 @@
   .buff { background:var(--ink); color:var(--paper); border:2px solid var(--paper); box-shadow:3px 3px 0 rgba(0,0,0,.4); border-radius:3px; padding:6px 12px; font-size:13px; letter-spacing:1px; }
   .buff .bar { height:4px; background:var(--must); margin-top:5px; border-radius:2px; }
 
+  #empire {
+    position:absolute; top:14px; right:16px; width:236px; z-index:6; background:var(--paper); border:3px solid var(--ink); border-radius:4px;
+    box-shadow:5px 5px 0 var(--ink); padding:8px 10px 10px; transform:rotate(1.2deg); overflow:hidden;
+  }
+  #empire .eHead { font-size:10px; letter-spacing:3px; color:var(--red); border-bottom:1px solid var(--ink); padding-bottom:3px; margin-bottom:6px; }
+  #empire .eRow { display:flex; align-items:center; gap:10px; }
+  #empire .eIcon { width:46px; height:46px; flex-shrink:0; border:2px solid var(--ink); border-radius:50%; background:var(--sand); display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:inset 0 -4px 0 rgba(0,0,0,.12); }
+  #empire .eText { flex:1; min-width:0; }
+  #empire .eName { font-size:15px; font-weight:bold; letter-spacing:1px; line-height:1.2; }
+  #empire .eDesc { font-size:11px; opacity:.75; line-height:1.3; margin-top:2px; }
+  #empire .eBarWrap { margin-top:8px; height:8px; border:2px solid var(--ink); border-radius:2px; background:#fff; overflow:hidden; position:relative; }
+  #empire .eBar { height:100%; width:0; background:repeating-linear-gradient(90deg, var(--must) 0 6px, #c9953a 6px 8px); transition:width .4s; }
+  #empire .eNext { font-size:10px; opacity:.6; margin-top:3px; letter-spacing:1px; display:flex; justify-content:space-between; }
+  #empire.stamp .eIcon { animation:stampIn .6s cubic-bezier(.2,1.6,.4,1); }
+  #empire.stamp .eName { animation:stampIn .6s cubic-bezier(.2,1.6,.4,1); }
+  #empire .eStars { position:absolute; inset:0; pointer-events:none; }
+  #empire .eStars i { position:absolute; width:6px; height:6px; background:var(--red); border:1px solid var(--ink); transform:rotate(45deg); animation:starFly .8s ease-out forwards; }
+  @keyframes stampIn { 0% { transform:scale(2.2) rotate(-18deg); opacity:0; } 100% { transform:scale(1) rotate(0); opacity:1; } }
+  @keyframes starFly { from { opacity:1; transform:translate(0,0) rotate(45deg) scale(1.3); } to { opacity:0; transform:translate(var(--dx), var(--dy)) rotate(225deg) scale(.4); } }
+
   #goldenCookie {
     position:absolute; width:70px; height:70px; border-radius:50%; cursor:pointer; z-index:7; border:4px solid var(--ink);
     background:radial-gradient(circle at 35% 30%, #f9e3a0, #e5b24a 55%, #a9761c);
@@ -207,6 +227,19 @@
 <div id="game">
   <div id="main">
     <div id="buffBar"></div>
+    <div id="empire">
+      <div class="eHead">饼干势力范围 · COOKIE EMPIRE</div>
+      <div class="eRow">
+        <div class="eIcon">🍪</div>
+        <div class="eText">
+          <div class="eName">一块饼干</div>
+          <div class="eDesc">刚够塞牙缝</div>
+        </div>
+      </div>
+      <div class="eBarWrap"><div class="eBar"></div></div>
+      <div class="eNext"><span>下一级：一个人</span><span>0%</span></div>
+      <div class="eStars"></div>
+    </div>
     <div id="titleCard">
       <div class="en">COOKIE CLICKER</div>
       <div class="cn">饼干点击器</div>
@@ -379,6 +412,39 @@
 
   const SAVE_KEY = 'cookieClickerSave_v1';
 
+  const EMPIRE = [
+    [0, '🍪', '一块饼干', '刚够塞牙缝，别急'],
+    [10, '😋', '一个人的零食', '一个人一下午的小快乐'],
+    [100, '🧍', '一个人', '从头发到脚趾都裹满饼干'],
+    [1e3, '👨‍👩‍👧', '一家人', '全家人的餐桌都被饼干占领'],
+    [1e4, '🏠', '一栋房子', '地板、天花板、浴缸里全是饼干'],
+    [1e5, '⚽', '一支足球队', '连同替补和教练，人手一份管饱'],
+    [1e6, '⛪', '一个村庄', '村口到村尾铺成饼干路'],
+    [1e7, '🏫', '一所大学', '每个宿舍都堆到天花板'],
+    [1e8, '🏘️', '一个小镇', '邮差得踩着饼干送信'],
+    [1e9, '🏙️', '一个县城', '全县的街道都是饼干味'],
+    [1e10, '🌆', '一座大城市', '摩天大楼之间飘着饼干香'],
+    [1e11, '🗼', '一个省会', '机场跑道改用饼干铺设'],
+    [1e12, '🗺️', '一个省份', '山川湖泊全被饼干覆盖'],
+    [1e13, '🏰', '一个小型国家', '边境线由饼干堆砌而成'],
+    [1e14, '🇫🇷', '一个中型国家', '整片国土变成饼干平原'],
+    [1e15, '🇨🇳', '一个大型国家', '九百六十万平方公里的饼干'],
+    [1e16, '🌍', '一片大陆', '从海岸到内陆，寸土不留'],
+    [1e17, '🌏', '整个地球陆地', '七大洲都成了饼干洲'],
+    [1e18, '🌊', '整个地球表面', '连太平洋都浮着一层饼干'],
+    [1e19, '🌙', '月球', '月面铺满饼干，嫦娥改行开烘焙坊'],
+    [1e20, '🔴', '火星', '火星人第一次尝到甜头'],
+    [1e21, '🪐', '内太阳系', '从水星到火星连成饼干走廊'],
+    [1e22, '☀️', '太阳', '给太阳裹上一层饼干壳'],
+    [1e23, '🌌', '整个太阳系', '连柯伊伯带都是饼干碎'],
+    [1e24, '🌟', '邻近恒星', '到比邻星修了一条饼干桥'],
+    [1e26, '🌀', '一条银河旋臂', '猎户臂变成饼干臂'],
+    [1e29, '🌌', '整个银河系', '一千亿颗恒星泡在饼干里'],
+    [1e32, '🔭', '本星系群', '仙女座星系送来感谢信'],
+    [1e36, '∞', '可观测宇宙', '天文学家集体辞职'],
+    [1e40, '🪄', '多元宇宙', '每一个宇宙都有一块'],
+  ];
+
   const fmt = n => {
     if (n < 1000) return n < 10 ? (Math.round(n*10)/10).toString() : Math.floor(n).toString();
     const units = ['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
@@ -535,6 +601,48 @@
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  let empireIdx = -1;
+  function renderEmpire() {
+    const n = state.baked;
+    let idx = 0;
+    for (let i = 0; i < EMPIRE.length; i++) if (n >= EMPIRE[i][0]) idx = i;
+    const el = $('empire');
+    const pct = (bar, pctEl, cur, next, val) => {
+      const p = next ? Math.min(Math.max((Math.log10(Math.max(val, 1)) - Math.log10(cur)) / (Math.log10(next) - Math.log10(cur)), 0), 1) : 1;
+      bar.style.width = (p * 100).toFixed(1) + '%';
+      pctEl.textContent = next ? (p * 100).toFixed(0) + '%' : 'MAX';
+    };
+    const bar = el.querySelector('.eBar'), pctEl = el.querySelector('.eNext span:last-child'), nextEl = el.querySelector('.eNext span:first-child');
+    if (idx !== empireIdx) {
+      const first = empireIdx < 0;
+      empireIdx = idx;
+      const [, icon, name, desc] = EMPIRE[idx];
+      el.querySelector('.eIcon').textContent = icon;
+      el.querySelector('.eName').textContent = name;
+      el.querySelector('.eDesc').textContent = desc;
+      const next = EMPIRE[idx + 1];
+      nextEl.textContent = next ? `下一级：${next[2]}` : '已达终点';
+      if (!first) {
+        el.classList.remove('stamp');
+        void el.offsetWidth;
+        el.classList.add('stamp');
+        const stars = el.querySelector('.eStars');
+        stars.innerHTML = '';
+        for (let i = 0; i < 8; i++) {
+          const s = document.createElement('i');
+          const a = i / 8 * Math.PI * 2;
+          s.style.left = 'calc(50% - 3px)'; s.style.top = 'calc(50% - 3px)';
+          s.style.setProperty('--dx', (Math.cos(a) * 120).toFixed(0) + 'px');
+          s.style.setProperty('--dy', (Math.sin(a) * 120).toFixed(0) + 'px');
+          s.style.animationDelay = (i * .04) + 's';
+          stars.appendChild(s);
+        }
+        toast(`🗺️ 饼干势力范围扩大：${name}！`);
+      }
+    }
+    pct(bar, pctEl, EMPIRE[idx][0] || 1, EMPIRE[idx + 1] ? EMPIRE[idx + 1][0] : 0, n);
   }
 
   function checkAchievements() {
@@ -1158,6 +1266,7 @@
     state.baked += gain;
     render();
     checkAchievements();
+    renderEmpire();
     if (Math.floor(now/500) !== Math.floor((now-dt*1000)/500)) renderBuffs();
     requestAnimationFrame(loop);
   }

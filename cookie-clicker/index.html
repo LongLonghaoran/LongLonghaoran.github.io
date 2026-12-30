@@ -3,159 +3,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>饼干点击器</title>
+<title>饼干点击器 · Cookie Clicker 1930</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
+  :root { --ink:#1b1512; --paper:#f3e7cf; --paper2:#e8d7b0; --sand:#d6b98a; --red:#b8432e; --teal:#5f9a93; --must:#d9a94a; --rose:#d98c7a; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
-    background:#1a120b; color:#f0e0c8; min-height:100vh; overflow:hidden;
+    font-family:'Special Elite','Courier New','Songti SC','STSong',serif;
+    background:#2a211b; color:var(--ink); height:100vh; overflow:hidden;
   }
+  #grain {
+    position:fixed; inset:0; pointer-events:none; z-index:60; opacity:.32; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0 0.1 0 0 0 .55 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  }
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:59; background:radial-gradient(ellipse at center, transparent 50%, rgba(20,10,5,.6) 100%); }
   #game { display:flex; height:100vh; }
 
-  /* ---------- 左侧：主区域 ---------- */
-  #main { flex:1; display:flex; flex-direction:column; position:relative; background:radial-gradient(ellipse at center, #2b1d12 0%, #1a120b 70%); overflow:hidden; }
-  #topArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
-  #cookieName { font-size:22px; letter-spacing:4px; opacity:.7; margin-bottom:6px; }
-  #cookies { font-size:42px; font-weight:bold; color:#ffd97a; text-shadow:0 2px 8px rgba(0,0,0,.6); }
-  #cps { font-size:14px; opacity:.65; margin-top:4px; }
-  #bigCookie {
-    width:280px; height:280px; margin-top:40px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #e8b870 0%, #c98a3e 45%, #9c5f22 80%, #7a4718 100%);
-    box-shadow:0 0 60px rgba(255,190,90,.35), inset 0 -12px 30px rgba(0,0,0,.35);
-    cursor:pointer; position:relative; user-select:none; transition:transform .08s;
-    border:none;
-  }
-  #bigCookie:active { transform:scale(.94); }
-  #bigCookie .chip { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #5a3418, #3a1f0c); box-shadow:inset 0 2px 3px rgba(0,0,0,.5); }
-  .float-num { position:absolute; pointer-events:none; font-weight:bold; color:#ffe8a8; animation:floatUp 1s ease-out forwards; font-size:18px; text-shadow:0 1px 4px #000; }
-  @keyframes floatUp { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-80px); } }
+  /* ---------- 主区域 ---------- */
+  #main { flex:1; display:flex; flex-direction:column; position:relative; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 25%, #f4e8cb 0%, #e6d4a9 50%, #c8ae7c 100%); }
+  #titleCard { text-align:center; padding:20px 0 4px; }
+  #titleCard .en { font-family:'Rye','Songti SC',serif; font-size:32px; letter-spacing:7px; color:var(--ink); line-height:1; }
+  #titleCard .cn { font-size:13px; letter-spacing:12px; color:var(--red); margin-top:6px; padding-left:12px; }
+  #titleCard .rule { width:260px; height:3px; background:var(--ink); margin:10px auto 0; position:relative; }
+  #titleCard .rule::before, #titleCard .rule::after { content:''; position:absolute; top:-4px; width:11px; height:11px; background:var(--red); border:2px solid var(--ink); transform:rotate(45deg); }
+  #titleCard .rule::before { left:-14px; } #titleCard .rule::after { right:-14px; }
+  #titleCard .est { font-size:11px; letter-spacing:5px; opacity:.6; margin-top:8px; }
 
-  /* ---------- 饼干小镇场景 ---------- */
-  /* ---------- 饼干小镇场景 ---------- */
+  #topArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; min-height:0; }
+  #counter {
+    background:var(--paper); border:3px solid var(--ink); border-radius:5px; box-shadow:6px 6px 0 var(--ink);
+    padding:8px 30px 10px; text-align:center; transform:rotate(-1.2deg); position:relative; z-index:2;
+  }
+  #counter::before { content:''; position:absolute; left:14px; right:14px; top:50%; height:1px; background:none; }
+  #cookies { font-size:36px; color:var(--ink); line-height:1.1; }
+  #cps { font-size:13px; opacity:.7; margin-top:3px; letter-spacing:1px; }
+  #bigCookie { width:290px; height:290px; margin-top:30px; background:none; border:none; cursor:pointer; transition:transform .08s; flex-shrink:1; min-height:0; }
+  #bigCookie:active { transform:scale(.93); }
+  #bigCookie svg { width:100%; height:100%; display:block; animation:wobble 4.5s ease-in-out infinite; }
+  @keyframes wobble { 0%,100% { transform:rotate(-1.6deg) scale(1); } 50% { transform:rotate(1.6deg) scale(1.025); } }
+  .float-num { position:fixed; pointer-events:none; font-size:22px; font-weight:bold; color:var(--paper); text-shadow:2px 2px 0 var(--ink), -1px -1px 0 var(--ink); animation:floatUp 1s ease-out forwards; z-index:40; }
+  @keyframes floatUp { from { opacity:1; transform:translateY(0) rotate(-4deg); } to { opacity:0; transform:translateY(-90px) rotate(6deg); } }
+
+  #buffBar { position:absolute; top:14px; left:14px; display:flex; flex-direction:column; gap:6px; z-index:6; }
+  .buff { background:var(--ink); color:var(--paper); border:2px solid var(--paper); box-shadow:3px 3px 0 rgba(0,0,0,.4); border-radius:3px; padding:6px 12px; font-size:13px; letter-spacing:1px; }
+  .buff .bar { height:4px; background:var(--must); margin-top:5px; border-radius:2px; }
+
+  #goldenCookie {
+    position:absolute; width:70px; height:70px; border-radius:50%; cursor:pointer; z-index:7; border:4px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #f9e3a0, #e5b24a 55%, #a9761c);
+    box-shadow:0 0 30px rgba(229,178,74,.9); animation:goldPulse .9s ease-in-out infinite alternate;
+  }
+  #goldenCookie::before {
+    content:''; position:absolute; inset:-18px; border-radius:50%; z-index:-1;
+    background:repeating-conic-gradient(rgba(229,178,74,.55) 0 8deg, transparent 8deg 30deg);
+    animation:goldSpin 14s linear infinite;
+  }
+  @keyframes goldPulse { from { transform:scale(1); } to { transform:scale(1.1); } }
+  @keyframes goldSpin { to { transform:rotate(360deg); } }
+
+  /* ---------- 饼干小镇 ---------- */
   #scene {
-    height:250px; flex-shrink:0; position:relative; border-top:2px solid #5a3a1c;
-    background:linear-gradient(#1f1409 0%, #2b1d12 100%);
-    display:flex; align-items:flex-start; gap:12px; padding:34px 14px 10px; overflow-x:auto; overflow-y:hidden;
+    height:262px; flex-shrink:0; position:relative; border-top:4px solid var(--ink);
+    background:repeating-linear-gradient(90deg, #a88a58 0 38px, #9c7e4e 38px 40px);
+    display:flex; align-items:flex-start; gap:14px; padding:16px 14px 8px; overflow-x:auto; overflow-y:hidden;
   }
   #scene::-webkit-scrollbar { height:8px; }
-  #scene::-webkit-scrollbar-thumb { background:#5a3a1c; border-radius:4px; }
-  #sceneTitle { position:absolute; top:8px; left:16px; font-size:12px; letter-spacing:3px; opacity:.5; }
-  #sceneHint { position:absolute; top:60%; left:50%; transform:translate(-50%,-50%); font-size:13px; opacity:.35; pointer-events:none; }
+  #scene::-webkit-scrollbar-thumb { background:var(--ink); border-radius:4px; }
+  #scene::-webkit-scrollbar-track { background:rgba(0,0,0,.2); }
+  #sceneTitle {
+    position:absolute; top:-4px; left:18px; background:var(--red); color:var(--paper); font-size:11px; letter-spacing:4px;
+    padding:4px 12px 5px; border:2px solid var(--ink); border-top:none; box-shadow:3px 3px 0 rgba(0,0,0,.35);
+  }
+  #sceneHint { position:absolute; top:55%; left:50%; transform:translate(-50%,-50%); font-size:13px; letter-spacing:3px; color:var(--paper); text-shadow:1px 1px 0 var(--ink); opacity:.8; pointer-events:none; }
   .plot {
-    width:210px; height:206px; flex-shrink:0; position:relative; border-radius:12px; overflow:hidden;
-    border:2px solid #5a3a1c; box-shadow:0 4px 14px rgba(0,0,0,.45);
-    background:linear-gradient(#3b2a16 0%, #4a3218 85%);
+    width:220px; height:228px; flex-shrink:0; position:relative; border:3px solid var(--ink); border-radius:3px; overflow:hidden;
+    background:#eadbb8; box-shadow:5px 5px 0 rgba(0,0,0,.45); transition:transform .15s;
   }
-  .plot:hover { border-color:#8a5a20; }
+  .plot:hover { transform:translateY(-3px); }
   .plot svg { width:100%; height:100%; display:block; }
-  .plot .plabel {
-    position:absolute; bottom:4px; left:6px; font-size:11px; color:#ffd97a;
-    background:rgba(0,0,0,.6); padding:2px 8px; border-radius:10px; white-space:nowrap;
-  }
+  .plot::after { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(60,35,15,.4) 100%); }
+  .plabel { position:absolute; top:5px; left:5px; font-size:11px; letter-spacing:1px; background:var(--ink); color:var(--paper); padding:2px 9px; border:1px solid var(--paper); z-index:1; }
+
   @keyframes gmBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
   .gm { animation:gmBob 2.6s ease-in-out infinite; }
-  @keyframes rise {
-    0% { opacity:0; transform:translateY(0) scale(.5); }
-    30% { opacity:.8; }
-    100% { opacity:0; transform:translateY(-32px) scale(1.7); }
-  }
+  @keyframes rise { 0% { opacity:0; transform:translateY(0) scale(.5); } 30% { opacity:.9; } 100% { opacity:0; transform:translateY(-34px) scale(1.8); } }
   .smoke { animation:rise 2.4s linear infinite; }
   @keyframes glowPulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
   .glow { animation:glowPulse 1.8s ease-in-out infinite; }
-  @keyframes softPulse { 0%,100% { opacity:.7; transform:scale(1); } 50% { opacity:1; transform:scale(1.04); } }
+  @keyframes softPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
   .pulse { transform-box:fill-box; transform-origin:center; animation:softPulse 2s ease-in-out infinite; }
-  @keyframes flick {
-    0%,100% { transform:scaleY(1); }
-    50% { transform:scaleY(.55) scaleX(1.25); }
-  }
+  @keyframes flick { 0%,100% { transform:scaleY(1); } 50% { transform:scaleY(.55) scaleX(1.25); } }
   .flame { transform-box:fill-box; transform-origin:top center; animation:flick .22s ease-in-out infinite; }
-  @keyframes bubbleUp {
-    0% { opacity:0; transform:translateY(0); }
-    30% { opacity:1; }
-    100% { opacity:0; transform:translateY(-11px); }
-  }
+  @keyframes bubbleUp { 0% { opacity:0; transform:translateY(0); } 30% { opacity:1; } 100% { opacity:0; transform:translateY(-11px); } }
   .bubble { animation:bubbleUp 1.6s linear infinite; }
   @keyframes blinkQ { 0%,100% { opacity:.25; } 50% { opacity:.85; } }
   .blink { animation:blinkQ 1.6s ease-in-out infinite; }
-  @media (max-height: 760px) {
-    #scene { height:190px; padding-top:30px; }
-    .plot { width:170px; height:156px; }
-    #bigCookie { width:220px; height:220px; margin-top:20px; }
+
+  /* ---------- 商店 ---------- */
+  #store { width:440px; background:var(--paper); border-left:4px solid var(--ink); display:flex; flex-direction:column; box-shadow:inset 14px 0 30px rgba(90,60,30,.25); position:relative; }
+  #store h2 {
+    font-family:'Rye','Songti SC',serif; text-align:center; background:var(--ink); color:var(--paper);
+    padding:14px 0 12px; font-size:22px; letter-spacing:10px; position:relative;
   }
-
-  #goldenCookie {
-    position:absolute; width:70px; height:70px; border-radius:50%; cursor:pointer;
-    background:radial-gradient(circle at 35% 30%, #fff4c0, #ffd23e 50%, #d49a00);
-    box-shadow:0 0 40px rgba(255,220,100,.9), 0 0 80px rgba(255,200,0,.5);
-    animation:goldPulse 1s infinite alternate; z-index:5; border:none;
+  #store h2::after { content:'★ ★ ★'; display:block; font-family:'Special Elite',monospace; font-size:10px; letter-spacing:6px; color:var(--must); margin-top:2px; }
+  #buyMode { display:flex; gap:8px; padding:12px 16px 4px; }
+  #buyMode button {
+    flex:1; background:var(--paper2); border:2px solid var(--ink); color:var(--ink); padding:6px 0; border-radius:3px; cursor:pointer;
+    font-family:inherit; font-size:14px; letter-spacing:2px; box-shadow:3px 3px 0 var(--ink); transition:all .1s;
   }
-  @keyframes goldPulse { from { transform:scale(1); } to { transform:scale(1.12); } }
-
-  #buffBar { position:absolute; top:16px; left:16px; display:flex; flex-direction:column; gap:6px; }
-  .buff { background:rgba(0,0,0,.5); border:1px solid #ffd23e; border-radius:8px; padding:6px 12px; font-size:13px; color:#ffe27a; }
-  .buff .bar { height:4px; background:#ffd23e; margin-top:4px; border-radius:2px; }
-
-  #toast { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.8); border:1px solid #c98a3e; padding:10px 20px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
-  #toast.show { opacity:1; }
-
-  /* ---------- 右侧：商店 ---------- */
-  #store { width:420px; background:#241a10; border-left:3px solid #5a3a1c; display:flex; flex-direction:column; }
-  #store h2 { padding:14px 18px 8px; font-size:18px; color:#ffd97a; }
-  #buyMode { display:flex; gap:6px; padding:0 18px 10px; }
-  #buyMode button { flex:1; background:#3a2814; border:1px solid #6b4520; color:#e8d0a8; padding:6px; border-radius:6px; cursor:pointer; font-size:13px; }
-  #buyMode button.on { background:#8a5a20; color:#fff; border-color:#ffd97a; }
-  .panel-title { padding:6px 18px; font-size:13px; opacity:.6; letter-spacing:2px; }
-  #upgrades { display:flex; flex-direction:column; gap:5px; padding:0 14px 10px; max-height:200px; overflow-y:auto; }
+  #buyMode button.on { background:var(--red); color:var(--paper); }
+  #buyMode button:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .panel-title {
+    align-self:flex-start; margin:12px 0 8px 16px; background:var(--red); color:var(--paper); font-size:12px; letter-spacing:5px;
+    padding:4px 14px 4px 18px; border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink);
+  }
+  #upgrades { display:flex; flex-direction:column; gap:6px; padding:0 14px 8px; max-height:210px; overflow-y:auto; }
+  #upgrades::-webkit-scrollbar, #buildings::-webkit-scrollbar { width:8px; }
+  #upgrades::-webkit-scrollbar-thumb, #buildings::-webkit-scrollbar-thumb { background:var(--ink); border-radius:4px; }
   .upgrade {
-    display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; cursor:pointer;
-    background:linear-gradient(90deg, #4e351a, #2e1e0d); border:1px solid #6b4520; transition:border-color .15s, transform .1s;
+    display:flex; align-items:center; gap:10px; padding:7px 10px; border:2px dashed var(--ink); border-radius:3px; cursor:pointer;
+    background:var(--paper2); transition:all .12s;
   }
-  .upgrade:hover { border-color:#ffd97a; transform:translateX(2px); }
-  .upgrade.cant { filter:grayscale(.8) brightness(.55); cursor:default; }
-  .upgrade.cant:hover { border-color:#6b4520; transform:none; }
-  .upgrade .uIcon { font-size:24px; width:32px; text-align:center; flex-shrink:0; }
+  .upgrade:hover { background:#fff6e0; border-style:solid; transform:translateX(3px); }
+  .upgrade.cant { opacity:.45; cursor:default; }
+  .upgrade.cant:hover { background:var(--paper2); transform:none; border-style:dashed; }
+  .upgrade .uIcon { font-size:22px; width:34px; text-align:center; flex-shrink:0; }
   .upgrade .uBody { flex:1; min-width:0; }
-  .upgrade .uName { font-size:13px; font-weight:bold; color:#ffe0a0; }
-  .upgrade .uDesc { font-size:11px; opacity:.7; margin-top:1px; }
-  .upgrade .uCost { font-size:12px; color:#8fd48f; white-space:nowrap; flex-shrink:0; }
-  .upgrade .uCost.no { color:#e07070; }
+  .upgrade .uName { font-size:14px; font-weight:bold; color:var(--red); letter-spacing:1px; }
+  .upgrade .uDesc { font-size:12px; opacity:.75; margin-top:1px; line-height:1.3; }
+  .upgrade .uCost { font-size:13px; color:var(--teal); white-space:nowrap; flex-shrink:0; font-weight:bold; }
+  .upgrade .uCost.no { color:var(--red); }
 
-  #buildings { flex:1; overflow-y:auto; padding:0 12px 12px; }
+  #buildings { flex:1; overflow-y:auto; padding:0 14px 12px; }
   .building {
-    display:flex; align-items:center; gap:12px; padding:10px 12px; margin-bottom:6px; border-radius:10px; cursor:pointer;
-    background:#2e2012; border:1px solid #4a3218; transition:background .15s;
+    display:flex; align-items:center; gap:12px; padding:8px 10px; margin-bottom:7px; border:2px solid var(--ink); border-radius:3px; cursor:pointer;
+    background:#fbf6ea; box-shadow:3px 3px 0 rgba(27,21,18,.4); transition:all .12s;
   }
-  .building:hover { background:#3d2a17; }
-  .building.cant { opacity:.45; cursor:default; }
-  .building.cant:hover { background:#2e2012; }
-  .building .icon { font-size:34px; width:44px; text-align:center; }
-  .building .info { flex:1; }
-  .building .info .name { font-size:15px; font-weight:bold; }
-  .building .info .desc { font-size:12px; opacity:.6; }
-  .building .info .own { font-size:13px; color:#ffd97a; }
-  .building .right { text-align:right; }
-  .building .right .cost { font-size:14px; color:#8fd48f; }
-  .building .right .cost.no { color:#e07070; }
+  .building:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 rgba(27,21,18,.5); background:#fff; }
+  .building.cant { opacity:.5; cursor:default; }
+  .building.cant:hover { transform:none; box-shadow:3px 3px 0 rgba(27,21,18,.4); background:#fbf6ea; }
+  .building .icon {
+    width:44px; height:44px; border-radius:50%; border:2px solid var(--ink); background:var(--sand); display:flex; align-items:center; justify-content:center;
+    font-size:22px; flex-shrink:0; box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);
+  }
+  .building .info { flex:1; min-width:0; }
+  .building .info .name { font-size:15px; font-weight:bold; letter-spacing:1px; }
+  .building .info .desc { font-size:12px; opacity:.65; }
+  .building .info .own { font-size:13px; color:var(--red); font-weight:bold; }
+  .building .right { text-align:right; flex-shrink:0; }
+  .building .right .cost { font-size:14px; color:var(--teal); font-weight:bold; }
+  .building .right .cost.no { color:var(--red); }
   .building .right .cpsEach { font-size:11px; opacity:.55; }
   .building.hidden { display:none; }
 
-  #footer { padding:10px 18px; font-size:12px; opacity:.55; display:flex; justify-content:space-between; border-top:1px solid #3a2814; }
-  #footer button { background:none; border:1px solid #5a3a1c; color:#c8a878; padding:4px 10px; border-radius:5px; cursor:pointer; font-size:12px; }
+  #footer { padding:10px 16px; font-size:12px; letter-spacing:1px; background:var(--ink); color:var(--paper); display:flex; justify-content:space-between; align-items:center; }
+  #footer button { background:var(--paper); border:2px solid var(--ink); color:var(--ink); padding:4px 12px; border-radius:3px; cursor:pointer; font-family:inherit; font-size:12px; letter-spacing:2px; box-shadow:2px 2px 0 rgba(0,0,0,.5); }
+  #footer button:active { transform:translate(2px,2px); box-shadow:none; }
+  #footer span:last-child { display:flex; gap:8px; }
+
+  #toast {
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) rotate(-.5deg); background:var(--ink); color:var(--paper);
+    border:2px solid var(--paper); box-shadow:4px 4px 0 rgba(0,0,0,.5); padding:10px 22px; font-size:14px; letter-spacing:1px;
+    opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; z-index:70;
+  }
+  #toast.show { opacity:1; }
+
+  @media (max-height: 760px) {
+    #scene { height:210px; padding-top:14px; }
+    .plot { width:176px; height:176px; }
+    #bigCookie { width:220px; height:220px; margin-top:16px; }
+    #titleCard { padding-top:10px; }
+    #titleCard .en { font-size:24px; }
+  }
 </style>
 </head>
 <body>
+<div id="grain"></div>
+<div id="vignette"></div>
 <div id="game">
   <div id="main">
     <div id="buffBar"></div>
+    <div id="titleCard">
+      <div class="en">COOKIE CLICKER</div>
+      <div class="cn">饼干点击器</div>
+      <div class="rule"></div>
+      <div class="est">EST. 1930 · RUBBER HOSE EDITION</div>
+    </div>
     <div id="topArea">
-      <div id="cookieName">点击饼干！</div>
-      <div id="cookies">0 块饼干</div>
-      <div id="cps">每秒 0 块</div>
-      <button id="bigCookie" aria-label="大饼干"></button>
+      <div id="counter">
+        <div id="cookies">0 块饼干</div>
+        <div id="cps">每秒 0 块</div>
+      </div>
+      <button id="bigCookie" aria-label="大饼干">
+        <svg viewBox="0 0 200 200">
+          <circle cx="104" cy="108" r="88" fill="#1b1512" opacity=".3"/>
+          <circle cx="100" cy="100" r="88" fill="#d9a65a" stroke="#1b1512" stroke-width="6"/>
+          <circle cx="100" cy="100" r="72" fill="none" stroke="#f3d592" stroke-width="5" stroke-dasharray="46 22" stroke-linecap="round" opacity=".85"/>
+          <ellipse cx="56" cy="60" rx="12" ry="9.5" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(20 56 60)"/>
+          <ellipse cx="142" cy="54" rx="11" ry="9" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(-25 142 54)"/>
+          <ellipse cx="162" cy="118" rx="10" ry="8" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(35 162 118)"/>
+          <ellipse cx="42" cy="126" rx="10" ry="8" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(-15 42 126)"/>
+          <ellipse cx="100" cy="44" rx="9" ry="7.5" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(10 100 44)"/>
+          <ellipse cx="66" cy="152" rx="11" ry="8.5" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(-30 66 152)"/>
+          <ellipse cx="138" cy="152" rx="10" ry="8" fill="#3a2a1c" stroke="#1b1512" stroke-width="2.5" transform="rotate(15 138 152)"/>
+          <ellipse cx="80" cy="93" rx="6" ry="8.5" fill="#1b1512"/>
+          <path d="M 80,93 L 80,83 L 89,89 Z" fill="#d9a65a"/>
+          <ellipse cx="120" cy="93" rx="6" ry="8.5" fill="#1b1512"/>
+          <path d="M 120,93 L 120,83 L 111,89 Z" fill="#d9a65a"/>
+          <path d="M 78,112 Q 100,129 122,112 Z" fill="#8a2a2a" stroke="#1b1512" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="64" cy="108" r="6" fill="#d98c7a" opacity=".6"/>
+          <circle cx="136" cy="108" r="6" fill="#d98c7a" opacity=".6"/>
+        </svg>
+      </button>
     </div>
     <div id="scene">
-      <div id="sceneTitle">饼干小镇</div>
-      <div id="sceneHint">购买建筑后，小镇会热闹起来</div>
+      <div id="sceneTitle">饼干小镇 · COOKIE TOWN</div>
+      <div id="sceneHint">购 买 建 筑 后 ， 小 镇 会 热 闹 起 来</div>
     </div>
   </div>
   <div id="store">
@@ -165,9 +229,9 @@
       <button data-n="10">×10</button>
       <button data-n="100">×100</button>
     </div>
-    <div class="panel-title">升级</div>
+    <div class="panel-title">升 级</div>
     <div id="upgrades"></div>
-    <div class="panel-title">建筑</div>
+    <div class="panel-title">建 筑</div>
     <div id="buildings"></div>
     <div id="footer">
       <span id="achCount">成就 0/0</span>
@@ -183,6 +247,7 @@
 <script>
 (() => {
   'use strict';
+
 
   const BUILDINGS = [
     { id:'cursor',  name:'光标',       icon:'🖱️', desc:'自动点击饼干',           cost:15,      cps:0.1 },
@@ -317,15 +382,6 @@
   } catch(e) {}
 
   const bigCookie = $('bigCookie');
-  (function addChips(){
-    const chips = [[25,22,15],[62,15,12],[78,45,17],[40,55,20],[15,60,12],[55,78,15],[80,80,11],[30,85,13]];
-    for (const [x,y,r] of chips) {
-      const c = document.createElement('div');
-      c.className = 'chip';
-      c.style.cssText = `left:${x}%;top:${y}%;width:${r}%;height:${r}%;`;
-      bigCookie.appendChild(c);
-    }
-  })();
 
   function buildingCps(b) {
     let mult = 1;
@@ -504,49 +560,61 @@
   }
 
   let sceneKey = '';
-  const svgWrap = inner => `<svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
-  const SKY = `<rect width="200" height="150" fill="#2a3a5a"/>`;
-  const SUN = `<circle cx="172" cy="22" r="10" fill="#ffd86b" opacity=".95"/><circle cx="172" cy="22" r="17" fill="#ffd86b" opacity=".18"/>`;
-  const GROUND = `<rect x="0" y="126" width="200" height="24" fill="#4a3218"/><rect x="0" y="126" width="200" height="3" fill="#6b4824"/>`;
-  const chipsAt = (cx, cy, r) => [[-.3,-.2],[.25,-.35],[.1,.3],[-.4,.3],[.35,.1]]
-    .map(([a,b]) => `<circle cx="${(cx+a*r).toFixed(1)}" cy="${(cy+b*r).toFixed(1)}" r="${(r*.16).toFixed(1)}" fill="#4a2a10"/>`).join('');
-  const cookieAt = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#c98a3e"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9c5f22" stroke-width="${(r*.12).toFixed(1)}"/>${chipsAt(cx,cy,r)}`;
+  const INK = '#1b1512', CREAM = '#f3e7cf', WHITE = '#fbf6ea', SKYC = '#eadbb8', SUN = '#e5b24a', RED = '#b8432e', TEAL = '#5f9a93', MUST = '#d9a94a', ROSE = '#d98c7a', SAND = '#d6b98a', BROWN = '#8a5a2f', DARK = '#3a2a1c', SKIN = '#f1cfa8', GREEN = '#6b8f3f';
+  const O = (w = 1.5) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const svgWrap = (inner, vb = '0 0 200 150') => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
   const seeded = seed => { let s = (seed * 9301 + 49297) % 233280; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
   const spinAround = (x, y, dur, inner, rev) => `<g><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="${rev ? -360 : 360} ${x} ${y}" dur="${dur}s" repeatCount="indefinite"/>${inner}</g>`;
 
-  const DRESS = ['#8e5bb5','#3aa6a6','#c94f4f','#5c9e4a','#d98e2b','#4b6fb5','#b55b8e'];
-  const POSES = [
-    [[[-8,-38,-14,-22],[8,-38,14,-22]], ''],
-    [[[-8,-38,-14,-22],[8,-38,16,-50]], ''],
-    [[[-8,-36,-3,-27],[8,-36,3,-27]], `<rect x="-9" y="-29" width="18" height="4" rx="2" fill="#a06a30" transform="rotate(-25 0 -27)"/>`],
-    [[[-8,-38,-14,-29],[8,-38,14,-29]], `<ellipse cx="0" cy="-29" rx="12" ry="2.5" fill="#cfcfcf"/>${cookieAt(0,-33,4.5)}`],
-    [[[-8,-38,-15,-30,-8,-24],[8,-38,15,-30,8,-24]], ''],
+  const SKY1930 = `<rect width="200" height="150" fill="${SKYC}"/>`;
+  const sun = (x, y, r = 11) => {
+    let rays = '';
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, long = i % 2 === 0;
+      rays += `<line x1="${(x + Math.cos(a) * r * 1.25).toFixed(1)}" y1="${(y + Math.sin(a) * r * 1.25).toFixed(1)}" x2="${(x + Math.cos(a) * r * (long ? 1.9 : 1.55)).toFixed(1)}" y2="${(y + Math.sin(a) * r * (long ? 1.9 : 1.55)).toFixed(1)}" ${O(1.2)}/>`;
+    }
+    return rays + `<circle cx="${x}" cy="${y}" r="${r}" fill="${SUN}" ${O(1.6)}/><ellipse cx="${x - r * .35}" cy="${y - r * .15}" rx="1.2" ry="1.8" fill="${INK}"/><ellipse cx="${x + r * .35}" cy="${y - r * .15}" rx="1.2" ry="1.8" fill="${INK}"/><path d="M ${x - r * .45},${y + r * .3} Q ${x},${y + r * .8} ${x + r * .45},${y + r * .3}" fill="none" ${O(1.1)}/>`;
+  };
+  const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M -20,6 Q -27,-1 -19,-6 Q -17,-15 -7,-12 Q -1,-20 8,-14 Q 18,-16 19,-7 Q 28,-4 22,4 Q 25,8 16,8 L -14,8 Q -21,8 -20,6 Z" fill="${WHITE}" ${O(1.3)}/></g>`;
+  const ground = (color = BROWN, y = 118) => `<path d="M -10,150 L -10,${y + 2} Q 30,${y - 3} 70,${y + 2} T 150,${y + 2} T 210,${y + 2} L 210,150 Z" fill="${color}" ${O()}/>`;
+  const chipBlob = (cx, cy, r, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * .78}" fill="${DARK}" ${O(.9)} transform="rotate(${rot} ${cx} ${cy})"/>`;
+  const cookie1930 = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#d9a65a" ${O(1.8)}/><path d="M ${cx - r * .6},${cy - r * .5} A ${r * .8} ${r * .8} 0 0 1 ${cx + r * .1},${cy - r * .78}" fill="none" stroke="#f3d592" stroke-width="${r * .16}" stroke-linecap="round"/>`
+    + chipBlob(cx - r * .35, cy - r * .1, r * .15, 20) + chipBlob(cx + r * .3, cy - r * .32, r * .14, -30) + chipBlob(cx + r * .05, cy + r * .36, r * .16, 10) + chipBlob(cx - r * .25, cy + r * .35, r * .12, 0) + chipBlob(cx + r * .42, cy + r * .12, r * .12, 45);
+  const star4 = (x, y, r, fill = MUST) => `<path d="M ${x},${y - r} Q ${x + r * .2},${y - r * .2} ${x + r},${y} Q ${x + r * .2},${y + r * .2} ${x},${y + r} Q ${x - r * .2},${y + r * .2} ${x - r},${y} Q ${x - r * .2},${y - r * .2} ${x},${y - r} Z" fill="${fill}" ${O(.9)}/>`;
+  const glove = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="3.4" fill="${WHITE}" ${O(1.2)}/><path d="M -3,1.6 Q 0,3.4 3,1.6" fill="none" ${O(.9)}/></g>`;
+
+  const DRESS = [RED, TEAL, MUST, '#8a6aa6', '#c77a5a', GREEN, '#b0607a'];
+  const HOSE = [
+    ['M -7,-40 Q -18,-36 -14,-22', [-14, -22], 'M 7,-40 Q 18,-36 14,-22', [14, -22], ''],
+    ['M -7,-40 Q -18,-36 -14,-22', [-14, -22], 'M 7,-40 Q 20,-42 17,-58', [17, -58], ''],
+    ['M -7,-40 Q -10,-31 -2,-27', [-2, -27], 'M 7,-40 Q 10,-31 2,-27', [2, -27], 'pin'],
+    ['M -7,-40 Q -15,-33 -10,-28', [-10, -28], 'M 7,-40 Q 15,-33 10,-28', [10, -28], 'tray'],
+    ['M -7,-40 Q -20,-39 -13,-27', [-13, -27], 'M 7,-40 Q 20,-39 13,-27', [13, -27], ''],
   ];
   function grandmaFig(i, x, y, s, delay, feet = true) {
     const r = seeded(i * 7 + 1);
     const dress = DRESS[i % DRESS.length];
-    const skin = '#f3c9a3', hair = i % 4 === 0 ? '#d8d8d8' : '#f4f4f4';
-    const [arms, prop] = POSES[i % 5];
-    const rot = (r() * 10 - 5).toFixed(1);
-    const armSvg = arms.map(a => {
-      const pts = [];
-      for (let k = 0; k < a.length; k += 2) pts.push(`${a[k]},${a[k+1]}`);
-      const end = pts[pts.length - 1];
-      return `<path d="M ${pts.join(' L ')}" stroke="${dress}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[a.length-2]}" cy="${a[a.length-1]}" r="2.6" fill="${skin}"/>`;
-    }).join('');
-    const glasses = i % 3 === 0 ? `<circle cx="-3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><circle cx="3.5" cy="-51" r="2.6" fill="none" stroke="#4a3a2a" stroke-width=".8"/><line x1="-1" y1="-51" x2="1" y2="-51" stroke="#4a3a2a" stroke-width=".8"/>` : '';
+    const [lPath, lEnd, rPath, rEnd, prop] = HOSE[i % 5];
+    const rot = (r() * 8 - 4).toFixed(1);
+    const dots = i % 2 ? `<circle cx="-8" cy="-16" r="1" fill="${WHITE}" opacity=".75"/><circle cx="2" cy="-20" r="1" fill="${WHITE}" opacity=".75"/><circle cx="9" cy="-10" r="1" fill="${WHITE}" opacity=".75"/>` : '';
+    const glasses = i % 3 === 0 ? `<circle cx="-3.4" cy="-53" r="3.2" fill="${WHITE}" fill-opacity=".25" ${O(.9)}/><circle cx="3.4" cy="-53" r="3.2" fill="${WHITE}" fill-opacity=".25" ${O(.9)}/>` : '';
+    const propSvg = prop === 'pin' ? `<g transform="rotate(-30 0 -27)"><rect x="-10" y="-29" width="20" height="4" rx="2" fill="${BROWN}" ${O(1.1)}/></g>` : prop === 'tray' ? `<ellipse cx="0" cy="-29" rx="12" ry="2.6" fill="${WHITE}" ${O(1.1)}/>${cookie1930(0, -34, 4.5)}` : '';
+    const eyes = `<ellipse cx="-3.4" cy="-53" rx="1.7" ry="2.3" fill="${INK}"/><path d="M -3.4,-53 L -3.4,-55.6 L -1.2,-54.2 Z" fill="${SKIN}"/><ellipse cx="3.4" cy="-53" rx="1.7" ry="2.3" fill="${INK}"/><path d="M 3.4,-53 L 3.4,-55.6 L 5.6,-54.2 Z" fill="${SKIN}"/>`;
     return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${rot})"><g class="gm" style="animation-delay:${delay}s">
-      ${feet ? '<ellipse cx="-5" cy="-1" rx="4.2" ry="2" fill="#4a3020"/><ellipse cx="5" cy="-1" rx="4.2" ry="2" fill="#4a3020"/>' : ''}
-      <path d="M -8,-44 L 8,-44 L 14,-8 Q 14,-3 11,-3 L -11,-3 Q -14,-3 -14,-8 Z" fill="${dress}"/>
-      <rect x="-6" y="-37" width="12" height="24" rx="2" fill="#fff" opacity=".85"/>
-      <rect x="-8.5" y="-45" width="17" height="5" rx="2.5" fill="${dress}" stroke="#000" stroke-opacity=".15"/>
-      ${armSvg}${prop}
-      <circle cx="0" cy="-52" r="9" fill="${skin}"/>
-      <path d="M -9,-54 A 9,9 0 0 1 9,-54 L 9,-50 L -9,-50 Z" fill="${hair}"/>
-      <circle cx="0" cy="-63" r="5.2" fill="${hair}"/>
-      <circle cx="-3.2" cy="-52" r="1.2" fill="#3a2a1a"/><circle cx="3.2" cy="-52" r="1.2" fill="#3a2a1a"/>
-      <path d="M -3,-47 Q 0,-44.5 3,-47" stroke="#a05a4a" stroke-width="1" fill="none" stroke-linecap="round"/>
-      <circle cx="-5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/><circle cx="5.5" cy="-48.5" r="1.5" fill="#f0a0a0" opacity=".5"/>
+      ${feet ? `<ellipse cx="-5" cy="-1.2" rx="5" ry="2.6" fill="${DARK}" ${O(1.1)}/><ellipse cx="5" cy="-1.2" rx="5" ry="2.6" fill="${DARK}" ${O(1.1)}/>` : ''}
+      <path d="M -7,-43 Q 0,-46 7,-43 L 13,-6 Q 14,-2 10,-2 L -10,-2 Q -14,-2 -13,-6 Z" fill="${dress}" ${O(1.5)}/>${dots}
+      <path d="M -5,-38 L 5,-38 L 7,-9 Q 7,-5 4,-5 L -4,-5 Q -7,-5 -7,-9 Z" fill="${WHITE}" ${O(1)}/>
+      <path d="M -8,-44 Q 0,-48 8,-44" fill="none" ${O(1.2)}/>
+      <path d="${lPath}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${glove(lEnd[0], lEnd[1])}
+      <path d="${rPath}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${glove(rEnd[0], rEnd[1])}
+      ${propSvg}
+      <circle cx="0" cy="-53" r="9.5" fill="${SKIN}" ${O(1.5)}/>
+      <path d="M -9.5,-55 A 9.5 9.5 0 0 1 9.5,-55 L 9.5,-52.5 L -9.5,-52.5 Z" fill="${WHITE}" ${O(1.1)}/>
+      <circle cx="0" cy="-64.5" r="5.3" fill="${WHITE}" ${O(1.2)}/>
+      <path d="M 4.5,-61 Q 8,-60 7,-56" fill="none" ${O(1)}/>
+      ${eyes}
+      <path d="M -4.5,-48 Q 0,-43 4.5,-48 Z" fill="#8a2a2a" ${O(1)}/>
+      <circle cx="-6.6" cy="-49" r="1.5" fill="${ROSE}" opacity=".65"/><circle cx="6.6" cy="-49" r="1.5" fill="${ROSE}" opacity=".65"/>
       ${glasses}
     </g></g>`;
   }
@@ -554,273 +622,268 @@
     const shown = Math.min(n, 60);
     const perRow = shown <= 1 ? 1 : Math.min(Math.ceil(Math.sqrt(shown * 1.8)), 12);
     const rows = Math.ceil(shown / perRow);
-    const COL_GAP = 30, ROW_GAP = 40, FRONT_Y = 100, RATIO = .95;
+    const COL_GAP = 32, ROW_GAP = 40, FRONT_Y = 100, RATIO = .95;
     const rnd = seeded(7);
     const figs = [];
     for (let i = 0; i < shown; i++) {
-      const r = Math.floor(i / perRow);
-      const inRow = Math.min(perRow, shown - r * perRow);
-      const c = i % perRow;
+      const r = Math.floor(i / perRow), inRow = Math.min(perRow, shown - r * perRow), c = i % perRow;
       const s = Math.max(1 - r * .05, .7);
       const x = (c - (inRow - 1) / 2 + (r % 2 ? .5 : 0)) * COL_GAP + (rnd() * 6 - 3);
       figs.push(grandmaFig(i, x.toFixed(1), FRONT_Y - r * ROW_GAP, s.toFixed(2), ((r * .3 + c * .17) % 2).toFixed(2), r === 0));
     }
     const backFeet = FRONT_Y - (rows - 1) * ROW_GAP;
-    const backTop = backFeet - 66 * Math.max(1 - (rows - 1) * .05, .7);
-    const horizon = backFeet - 8;
-    let W = Math.max(perRow * COL_GAP + 50, 100) + (rows - 1) * 8, H = W * RATIO;
-    const needH = 108 - backTop + 20;
+    const backTop = backFeet - 68 * Math.max(1 - (rows - 1) * .05, .7);
+    let W = Math.max(perRow * COL_GAP + 56, 104) + (rows - 1) * 8, H = W * RATIO;
+    const needH = 110 - backTop + 24;
     if (H < needH) { H = needH; W = H / RATIO; }
     if (n > 60) { W *= 1 + Math.min(Math.log10(n / 60), 1.5) * .5; H = W * RATIO; }
-    const left = -W / 2, top = 108 - H;
-    const sunR = Math.max(W * .05, 6), sunX = left + W * .86, sunY = top + H * .16;
-    const inner = `<rect x="-5000" y="-5000" width="10000" height="10000" fill="#2a3a5a"/>`
-      + `<rect x="-5000" y="${horizon}" width="10000" height="6000" fill="#4f8a3a"/><rect x="-5000" y="${horizon}" width="10000" height="3" fill="#6aa84a"/>`
-      + `<circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${sunR.toFixed(1)}" fill="#ffd86b" opacity=".95"/><circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="${(sunR*1.7).toFixed(1)}" fill="#ffd86b" opacity=".18"/>`
+    const left = -W / 2, top = 110 - H;
+    const sunR = Math.max(W * .045, 6), sunX = left + W * .84, sunY = top + H * .17;
+    const inner = `<rect x="-5000" y="-5000" width="10000" height="10000" fill="${SKYC}"/>`
+      + `<path d="M -5000,${backFeet - 8} L 5000,${backFeet - 8} L 5000,5000 L -5000,5000 Z" fill="${GREEN}" ${O()}/>`
+      + sun(sunX, sunY, sunR) + cloud(left + W * .22, top + H * .14, Math.max(W * .008, .5))
       + figs.join('');
-    return `<svg viewBox="${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+    return svgWrap(inner, `${left.toFixed(1)} ${top.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
   }
 
-  const wheat = (x, y, h) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="#a9842b" stroke-width="1.4"/><ellipse cx="${x-2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x+2.4}" cy="${y-h+3}" rx="1.9" ry="3.3" fill="#e2b53a"/><ellipse cx="${x}" cy="${y-h}" rx="1.9" ry="3.8" fill="#f0c84a"/></g>`;
+  const wheat = (x, y, h) => `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y - h}" ${O(.9)}/><ellipse cx="${x - 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${MUST}" ${O(.8)}/><ellipse cx="${x + 2.4}" cy="${y - h + 3}" rx="1.9" ry="3.3" fill="${MUST}" ${O(.8)}/><ellipse cx="${x}" cy="${y - h}" rx="2" ry="3.8" fill="${MUST}" ${O(.8)}/></g>`;
   function farmSvg(n) {
-    const fw = 44 + Math.min(n, 100) * 1.4;
-    const cols = Math.round(3 + Math.min(n, 60) / 4.3);
-    const rows = 1 + Math.floor(Math.min(n, 40) / 8);
-    const tall = n >= 25 ? 4 : 0;
-    const x0 = 100 - fw / 2;
-    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#4f8a3a"/>`;
-    inner += `<rect x="${x0}" y="70" width="${fw}" height="58" rx="4" fill="#6b4820"/><rect x="${x0}" y="70" width="${fw}" height="58" rx="4" fill="#3a2814" opacity=".25"/>`;
+    const fw = 44 + Math.min(n, 100) * 1.4, cols = Math.round(3 + Math.min(n, 60) / 4.3), rows = 1 + Math.floor(Math.min(n, 40) / 8);
+    const tall = n >= 25 ? 4 : 0, x0 = 100 - fw / 2;
+    let inner = SKY1930 + sun(172, 24) + cloud(38, 28, .9) + cloud(96, 20, .6);
+    inner += `<path d="M -10,150 L -10,110 Q 40,105 80,110 T 150,110 T 210,110 L 210,150 Z" fill="${GREEN}" ${O()}/>`;
+    inner += `<rect x="${x0}" y="64" width="${fw}" height="52" rx="3" fill="${BROWN}" ${O(1.6)}/>`;
     for (let r = 0; r < rows; r++) {
-      const y = 80 + (r + .5) * (48 / rows);
-      for (let c = 0; c < cols; c++) {
-        const x = x0 + 5 + (c + .5) * ((fw - 10) / cols) + (r % 2 ? 2 : -2);
-        inner += wheat(x, y, 12 + tall + ((c * 7 + r * 3) % 4));
-      }
+      const y = 74 + (r + .5) * (42 / rows);
+      inner += `<path d="M ${x0 + 3},${y + 2} Q ${100},${y + 5} ${x0 + fw - 3},${y + 2}" fill="none" stroke="${DARK}" stroke-width=".8" opacity=".5"/>`;
+      for (let c = 0; c < cols; c++) inner += wheat(x0 + 5 + (c + .5) * ((fw - 10) / cols) + (r % 2 ? 2 : -2), y, 12 + tall + ((c * 7 + r * 3) % 4));
     }
     if (n >= 10) {
-      for (let x = x0 - 4; x <= x0 + fw + 4; x += 14) inner += `<rect x="${x}" y="118" width="2.5" height="10" fill="#a06a30"/>`;
-      inner += `<line x1="${x0-4}" y1="121" x2="${x0+fw+4}" y2="121" stroke="#a06a30" stroke-width="1.5"/>`;
+      for (let x = x0 - 4; x <= x0 + fw + 4; x += 14) inner += `<rect x="${x}" y="104" width="2.6" height="11" fill="${SAND}" ${O(.9)}/>`;
+      inner += `<line x1="${x0 - 4}" y1="108" x2="${x0 + fw + 4}" y2="108" ${O(1.1)}/>`;
     }
     if (n >= 5) {
-      const x = 8, y = 58;
-      inner += `<rect x="${x}" y="${y+14}" width="40" height="30" fill="#b23b2e"/><polygon points="${x-3},${y+14} ${x+20},${y} ${x+43},${y+14}" fill="#7a2a20"/><rect x="${x+15}" y="${y+30}" width="10" height="14" fill="#5a1e16"/><rect x="${x+30}" y="${y+18}" width="8" height="8" fill="#ffd86b"/><line x1="${x+30}" y1="${y+18}" x2="${x+38}" y2="${y+26}" stroke="#7a2a20" stroke-width="1"/><line x1="${x+38}" y1="${y+18}" x2="${x+30}" y2="${y+26}" stroke="#7a2a20" stroke-width="1"/>`;
+      const x = 8, y = 52;
+      inner += `<rect x="${x}" y="${y + 14}" width="40" height="32" fill="${RED}" ${O(1.5)}/><polygon points="${x - 4},${y + 14} ${x + 20},${y - 2} ${x + 44},${y + 14}" fill="${WHITE}" ${O(1.5)}/><rect x="${x + 15}" y="${y + 30}" width="10" height="16" fill="${DARK}" ${O(1)}/><line x1="${x + 20}" y1="${y + 30}" x2="${x + 20}" y2="${y + 46}" stroke="${SAND}" stroke-width="1"/><line x1="${x + 15}" y1="${y + 38}" x2="${x + 25}" y2="${y + 38}" stroke="${SAND}" stroke-width="1"/><rect x="${x + 30}" y="${y + 20}" width="8" height="8" fill="${WHITE}" ${O(.9)}/><line x1="${x + 34}" y1="${y + 20}" x2="${x + 34}" y2="${y + 28}" ${O(.7)}/><line x1="${x + 30}" y1="${y + 24}" x2="${x + 38}" y2="${y + 24}" ${O(.7)}/>`;
     }
     if (n >= 25) {
-      const x = 176, y = 50;
-      const blades = `<line x1="${x}" y1="${y+4}" x2="${x}" y2="${y-14}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x}" y2="${y+22}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x-18}" y2="${y+4}" stroke="#f0e8d8" stroke-width="3"/><line x1="${x}" y1="${y+4}" x2="${x+18}" y2="${y+4}" stroke="#f0e8d8" stroke-width="3"/>`;
-      inner += `<polygon points="${x-7},${y+68} ${x+7},${y+68} ${x+4},${y} ${x-4},${y}" fill="#d9c8a0"/>${spinAround(x, y+4, 6, blades)}<circle cx="${x}" cy="${y+4}" r="2.5" fill="#7a2a20"/>`;
+      const x = 176, y = 44;
+      const blades = [[0, -18], [0, 18], [-18, 0], [18, 0]].map(([dx, dy]) => `<line x1="${x}" y1="${y + 4}" x2="${x + dx}" y2="${y + 4 + dy}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="${x + dx * .75}" cy="${y + 4 + dy * .75}" rx="3.5" ry="6" fill="${WHITE}" ${O(.9)} transform="rotate(${dx === 0 ? 90 : 0} ${x + dx * .75} ${y + 4 + dy * .75})"/>`).join('');
+      inner += `<polygon points="${x - 7},${y + 70} ${x + 7},${y + 70} ${x + 4},${y} ${x - 4},${y}" fill="${SAND}" ${O(1.3)}/>${spinAround(x, y + 4, 6, blades)}<circle cx="${x}" cy="${y + 4}" r="2.8" fill="${RED}" ${O(.9)}/>`;
     }
     if (n >= 50) {
       const x = 118, y = 112;
-      inner += `<rect x="${x}" y="${y-8}" width="26" height="10" fill="#3a7a2a"/><rect x="${x+6}" y="${y-16}" width="12" height="9" fill="#3a7a2a"/><rect x="${x+8}" y="${y-14}" width="8" height="5" fill="#cfe8ff"/><circle cx="${x+6}" cy="${y+4}" r="6" fill="#2a2a2a"/><circle cx="${x+6}" cy="${y+4}" r="2.5" fill="#8a8a8a"/><circle cx="${x+21}" cy="${y+5}" r="4" fill="#2a2a2a"/><circle cx="${x+21}" cy="${y+5}" r="1.8" fill="#8a8a8a"/>`;
+      inner += `<rect x="${x}" y="${y - 10}" width="28" height="12" rx="2" fill="${RED}" ${O(1.2)}/><path d="M ${x + 6},${y - 10} L ${x + 8},${y - 20} L ${x + 20},${y - 20} L ${x + 22},${y - 10} Z" fill="${RED}" ${O(1.2)}/><rect x="${x + 10}" y="${y - 18}" width="8" height="6" fill="${WHITE}" ${O(.8)}/><circle cx="${x + 7}" cy="${y + 4}" r="6.5" fill="${DARK}" ${O(1.2)}/><circle cx="${x + 7}" cy="${y + 4}" r="2.5" fill="${SAND}" ${O(.8)}/><circle cx="${x + 23}" cy="${y + 5}" r="4.2" fill="${DARK}" ${O(1.2)}/><circle cx="${x + 23}" cy="${y + 5}" r="1.6" fill="${SAND}" ${O(.7)}/><rect x="${x + 26}" y="${y - 4}" width="4" height="3" fill="${DARK}" ${O(.7)}/>`;
     }
     return svgWrap(inner);
   }
 
   function factorySvg(n) {
-    let inner = SKY + GROUND;
-    if (n >= 50) inner += `<rect x="4" y="96" width="30" height="34" fill="#7a4236"/><rect x="2" y="92" width="34" height="5" fill="#5a3a2a"/><rect x="10" y="104" width="8" height="8" fill="#ffd86b"/><rect x="22" y="104" width="8" height="8" fill="#ffd86b"/>`;
-    inner += `<rect x="34" y="78" width="110" height="52" fill="#8a4a3a"/><rect x="34" y="78" width="110" height="52" fill="#000" opacity=".08"/>`;
-    inner += `<polygon points="34,78 52,64 52,78 71,64 71,78 90,64 90,78 109,64 109,78 128,64 128,78 144,64 144,78" fill="#5a3a2a"/>`;
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
-      const lit = (r * 4 + c) % 5 !== 0;
-      inner += `<rect x="${42+c*26}" y="${86+r*16}" width="12" height="10" fill="${lit ? '#ffd86b' : '#3a2a1a'}"/>`;
-    }
-    inner += `<rect x="80" y="108" width="18" height="22" fill="#3a2a1a"/><rect x="80" y="108" width="18" height="22" fill="none" stroke="#5a3a2a" stroke-width="1.5"/><rect x="62" y="70" width="36" height="12" rx="2" fill="#f3e8c8"/>${cookieAt(70, 76, 4)}<rect x="78" y="73" width="16" height="2.5" fill="#8a4a3a"/><rect x="78" y="78" width="10" height="2.5" fill="#8a4a3a"/>`;
-    if (n >= 10) inner += `<rect x="144" y="94" width="38" height="36" fill="#7a4236"/><rect x="142" y="90" width="42" height="5" fill="#5a3a2a"/><rect x="152" y="102" width="10" height="10" fill="#ffd86b"/><rect x="168" y="102" width="10" height="10" fill="#ffd86b"/>`;
-    const k = 1 + Math.floor(Math.min(n, 50) / 10);
-    const puffs = 1 + Math.floor(Math.min(n, 40) / 20);
+    let inner = SKY1930 + sun(172, 24) + cloud(44, 24, .8);
+    inner += ground(DARK, 124);
+    const windows = (x, y, w, h, c, r) => { let s = ''; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) s += `<rect x="${x + j * w}" y="${y + i * h}" width="${w - 5}" height="${h - 5}" fill="${TEAL}" ${O(.9)}/>`; return s; };
+    if (n >= 50) inner += `<rect x="4" y="94" width="30" height="32" fill="${SAND}" ${O(1.4)}/><rect x="1" y="90" width="36" height="5" fill="${DARK}" ${O(1.1)}/>${windows(9, 100, 13, 12, 2, 2)}`;
+    inner += `<rect x="34" y="78" width="110" height="48" fill="${SAND}" ${O(1.6)}/>`;
+    inner += `<polygon points="34,78 52,64 52,78 71,64 71,78 90,64 90,78 109,64 109,78 128,64 128,78 144,64 144,78" fill="${RED}" ${O(1.5)}/>`;
+    inner += windows(42, 85, 26, 16, 4, 2);
+    inner += `<rect x="80" y="106" width="18" height="20" fill="${DARK}" ${O(1.1)}/><circle cx="94" cy="116" r="1.2" fill="${SAND}"/>`;
+    inner += `<rect x="60" y="68" width="40" height="13" rx="2" fill="${WHITE}" ${O(1.1)}/>${cookie1930(69, 74.5, 4)}<rect x="77" y="71" width="18" height="2" fill="${INK}"/><rect x="77" y="76" width="11" height="2" fill="${INK}"/>`;
+    if (n >= 10) inner += `<rect x="144" y="94" width="38" height="32" fill="${SAND}" ${O(1.4)}/><rect x="141" y="90" width="44" height="5" fill="${DARK}" ${O(1.1)}/>${windows(151, 99, 14, 12, 2, 2)}`;
+    const k = 1 + Math.floor(Math.min(n, 50) / 10), puffs = 1 + Math.floor(Math.min(n, 40) / 20);
     for (let i = 0; i < k; i++) {
-      const x = k === 1 ? 100 : 48 + i * (84 / (k - 1));
-      const h = 26 + (i % 2) * 6, top = 62 - h;
-      inner += `<rect x="${x-4}" y="${top}" width="8" height="${h+12}" fill="#5a5a5a"/><rect x="${x-5}" y="${top}" width="10" height="3" fill="#3a3a3a"/><rect x="${x-2}" y="${top+4}" width="1.5" height="${h}" fill="#8a8a8a" opacity=".6"/>`;
-      for (let p = 0; p < puffs; p++) inner += `<circle class="smoke" cx="${x}" cy="${top-3}" r="${3+p}" fill="#d8d8d8" style="animation-delay:${(p*1.2 + i*.3).toFixed(1)}s"/>`;
+      const x = k === 1 ? 100 : 48 + i * (84 / (k - 1)), h = 26 + (i % 2) * 6, top = 62 - h;
+      inner += `<rect x="${x - 4.5}" y="${top}" width="9" height="${h + 12}" fill="${DARK}" ${O(1.2)}/><rect x="${x - 6}" y="${top}" width="12" height="4" fill="${RED}" ${O(1.1)}/>`;
+      for (let p = 0; p < puffs; p++) inner += `<g class="smoke" style="animation-delay:${(p * 1.2 + i * .3).toFixed(1)}s"><circle cx="${x - 4}" cy="${top - 5}" r="${3 + p}" fill="${WHITE}" ${O(.9)}/><circle cx="${x + 3}" cy="${top - 6}" r="${2.5 + p}" fill="${WHITE}" ${O(.9)}/></g>`;
     }
     return svgWrap(inner);
   }
 
   function mineSvg(n) {
-    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#5a4a2a"/>`;
-    inner += `<path d="M -10,128 Q 40,38 100,44 Q 160,50 210,128 Z" fill="#6e4a2c"/><path d="M 30,128 Q 70,70 100,60 Q 130,70 170,128 Z" fill="#7a5a34" opacity=".5"/>`;
+    let inner = SKY1930 + sun(172, 22) + cloud(40, 26, .8);
+    inner += `<path d="M -10,128 Q 40,36 100,42 Q 160,48 210,128 Z" fill="#a5854f" ${O(1.6)}/><path d="M 30,128 Q 70,68 100,58 Q 130,68 170,128 Z" fill="${BROWN}" ${O(1)}/>`;
     if (n >= 10) {
-      const wheel = `<circle cx="100" cy="50" r="8" fill="none" stroke="#4a4a4a" stroke-width="2.5"/><line x1="92" y1="50" x2="108" y2="50" stroke="#4a4a4a" stroke-width="2"/><line x1="100" y1="42" x2="100" y2="58" stroke="#4a4a4a" stroke-width="2"/>`;
-      inner += `<g stroke="#8a5a2b" stroke-width="3" fill="none"><line x1="84" y1="44" x2="76" y2="92"/><line x1="116" y1="44" x2="124" y2="92"/><line x1="80" y1="60" x2="120" y2="60"/><line x1="78" y1="76" x2="122" y2="76"/></g>${spinAround(100, 50, 4, wheel)}<line x1="100" y1="58" x2="100" y2="92" stroke="#3a3a3a" stroke-width="1" stroke-dasharray="3 2"/>`;
+      const wheel = `<circle cx="100" cy="48" r="8" fill="${SAND}" ${O(1.2)}/><line x1="92" y1="48" x2="108" y2="48" ${O(1)}/><line x1="100" y1="40" x2="100" y2="56" ${O(1)}/>`;
+      inner += `<g stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"><line x1="84" y1="42" x2="76" y2="90"/><line x1="116" y1="42" x2="124" y2="90"/><line x1="80" y1="58" x2="120" y2="58"/><line x1="78" y1="74" x2="122" y2="74"/></g>${spinAround(100, 48, 4, wheel)}<line x1="100" y1="56" x2="100" y2="90" stroke="${INK}" stroke-width="1" stroke-dasharray="3 2"/>`;
     }
-    inner += `<path d="M 82,128 L 82,104 A 18,18 0 0 1 118,104 L 118,128 Z" fill="#1a120b"/>`;
-    inner += `<rect x="77" y="100" width="6" height="28" fill="#8a5a2b"/><rect x="117" y="100" width="6" height="28" fill="#8a5a2b"/><rect x="73" y="96" width="54" height="6" fill="#a06a30"/>`;
-    inner += `<circle cx="100" cy="108" r="8" fill="#ffd86b" opacity=".2" class="glow"/><circle cx="100" cy="108" r="3" fill="#ffd86b" class="glow"/>`;
-    inner += `<line x1="100" y1="131" x2="200" y2="131" stroke="#9a9a9a" stroke-width="1.5"/><line x1="100" y1="137" x2="200" y2="137" stroke="#9a9a9a" stroke-width="1.5"/>`;
-    for (let x = 104; x < 200; x += 12) inner += `<rect x="${x}" y="129" width="3" height="10" fill="#6b4824"/>`;
+    inner += `<path d="M 80,128 L 80,102 A 20,20 0 0 1 120,102 L 120,128 Z" fill="${INK}"/>`;
+    inner += `<rect x="74" y="98" width="7" height="30" fill="${MUST}" ${O(1.1)}/><rect x="119" y="98" width="7" height="30" fill="${MUST}" ${O(1.1)}/><rect x="70" y="94" width="60" height="6" fill="${MUST}" ${O(1.1)}/>`;
+    inner += `<circle cx="100" cy="106" r="3" fill="${SUN}" class="glow"/>`;
+    inner += `<line x1="100" y1="131" x2="200" y2="131" ${O(1.1)}/><line x1="100" y1="137" x2="200" y2="137" ${O(1.1)}/>`;
+    for (let x = 104; x < 200; x += 12) inner += `<rect x="${x}" y="129" width="3" height="10" fill="${BROWN}" ${O(.7)}/>`;
     const carts = Math.min(1 + Math.floor(n / 10), 5);
     for (let i = 0; i < carts; i++) {
       const x = 124 + i * 16;
-      inner += `<polygon points="${x-6},118 ${x+6},118 ${x+4.5},130 ${x-4.5},130" fill="#5a5a5a" stroke="#2a2a2a"/><circle cx="${x-3.5}" cy="132" r="2.2" fill="#2a2a2a"/><circle cx="${x+3.5}" cy="132" r="2.2" fill="#2a2a2a"/><circle cx="${x-2.5}" cy="117" r="2.4" fill="#c98a3e"/><circle cx="${x+2}" cy="116" r="2.8" fill="#b47a2e"/><circle cx="${x}" cy="118.5" r="2.2" fill="#c98a3e"/>`;
+      inner += `<polygon points="${x - 7},116 ${x + 7},116 ${x + 5},129 ${x - 5},129" fill="${RED}" ${O(1.1)}/><circle cx="${x - 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x + 3.5}" cy="132" r="2.4" fill="${DARK}" ${O(.8)}/><circle cx="${x - 3}" cy="115" r="2.6" fill="#d9a65a" ${O(.8)}/><circle cx="${x + 2.5}" cy="114" r="3" fill="#d9a65a" ${O(.8)}/><circle cx="${x}" cy="117" r="2.4" fill="#d9a65a" ${O(.8)}/>`;
     }
     const rnd = seeded(n + 3), rocks = Math.min(2 + Math.floor(n / 5), 8);
     for (let i = 0; i < rocks; i++) {
-      const x = 8 + rnd() * 180, y = 120 + rnd() * 8;
+      const x = 8 + rnd() * 180, y = 118 + rnd() * 8;
       if (x > 70 && x < 128) continue;
-      inner += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(3 + rnd()*3).toFixed(1)}" ry="${(2 + rnd()*2).toFixed(1)}" fill="#7a6a5a"/>`;
+      inner += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(3 + rnd() * 3).toFixed(1)}" ry="${(2 + rnd() * 2).toFixed(1)}" fill="${SAND}" ${O(.9)}/>`;
     }
     return svgWrap(inner);
   }
 
   function cursorSvg(n) {
-    let inner = SKY + GROUND + cookieAt(100, 80, 24);
+    let inner = SKY1930 + sun(172, 24) + ground();
+    inner += cookie1930(100, 80, 24);
     const k = Math.min(n, 12);
     for (let i = 0; i < k; i++) {
-      const a = (i / k) * Math.PI * 2;
-      const x = 100 + Math.cos(a) * 54, y = 80 + Math.sin(a) * 54;
-      inner += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI+90).toFixed(1)})"><polygon class="pulse" style="animation-delay:${(i*.2).toFixed(1)}s" points="0,0 -5,-14 0,-11 5,-14" fill="#fff" stroke="#333" stroke-width="1"/></g>`;
+      const a = (i / k) * Math.PI * 2, x = 100 + Math.cos(a) * 54, y = 80 + Math.sin(a) * 54;
+      inner += `<g class="pulse" style="animation-delay:${(i * .2).toFixed(1)}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI + 270).toFixed(1)})"><path d="M -1.5,1 Q -1.5,0 0,0 Q 1.5,0 1.5,1 L 1.5,8 Q 6,8 6.5,13 L 6.5,17 Q 6.5,20 3,20 L -3,20 Q -6.5,20 -6.5,17 L -6.5,12 Q -6.5,9 -1.5,9 Z" fill="${WHITE}" ${O(1.1)}/><path d="M -5,18 Q 0,20 5,18" fill="none" ${O(.8)}/></g>`;
     }
     return svgWrap(inner);
   }
 
   function bankSvg(n) {
-    let inner = SKY + GROUND;
-    inner += `<rect x="22" y="122" width="156" height="6" fill="#cbbb98"/><rect x="30" y="116" width="140" height="6" fill="#d9c8a0"/>`;
-    inner += `<rect x="44" y="72" width="112" height="44" fill="#e4d6b5"/>`;
+    let inner = SKY1930 + sun(172, 22) + cloud(40, 26, .8);
+    inner += `<path d="M -10,150 L -10,122 Q 50,118 100,122 T 210,122 L 210,150 Z" fill="${DARK}" ${O()}/>`;
+    inner += `<rect x="20" y="118" width="160" height="6" fill="${SAND}" ${O(1.1)}/><rect x="28" y="112" width="144" height="6" fill="${CREAM}" ${O(1.1)}/>`;
+    inner += `<rect x="44" y="70" width="112" height="42" fill="${CREAM}" ${O(1.4)}/>`;
     for (let i = 0; i < 4; i++) {
       const x = 52 + i * 28;
-      inner += `<rect x="${x}" y="74" width="8" height="42" fill="#f3ead8" stroke="#cbbb98"/><rect x="${x-2}" y="72" width="12" height="3" fill="#cbbb98"/><rect x="${x-2}" y="115" width="12" height="3" fill="#cbbb98"/>`;
+      inner += `<rect x="${x}" y="72" width="8" height="40" fill="${WHITE}" ${O(1.1)}/><rect x="${x - 2}" y="70" width="12" height="3" fill="${SAND}" ${O(.8)}/><rect x="${x - 2}" y="112" width="12" height="3" fill="${SAND}" ${O(.8)}/>`;
     }
     if (n >= 10) {
-      const spokes = `<line x1="100" y1="86" x2="100" y2="110" stroke="#3a3a3a" stroke-width="2"/><line x1="88" y1="98" x2="112" y2="98" stroke="#3a3a3a" stroke-width="2"/>`;
-      inner += `<circle cx="100" cy="98" r="12" fill="#6b6b6b" stroke="#3a3a3a" stroke-width="2"/>${spinAround(100, 98, 6, spokes)}<circle cx="100" cy="98" r="4" fill="#9a9a9a"/>`;
+      const spokes = `<line x1="100" y1="86" x2="100" y2="110" ${O(1.2)}/><line x1="88" y1="98" x2="112" y2="98" ${O(1.2)}/>`;
+      inner += `<circle cx="100" cy="98" r="12" fill="${DARK}" ${O(1.2)}/>${spinAround(100, 98, 6, spokes)}<circle cx="100" cy="98" r="4" fill="${SAND}" ${O(.9)}/>`;
     }
-    inner += `<polygon points="38,72 100,42 162,72" fill="#d9c8a0" stroke="#cbbb98"/>${cookieAt(100, 62, 6)}<rect x="60" y="69" width="80" height="3" fill="#cbbb98"/>`;
+    inner += `<polygon points="38,70 100,40 162,70" fill="${SAND}" ${O(1.5)}/>${cookie1930(100, 60, 6)}`;
     const stacks = Math.min(1 + Math.floor(n / 5), 6);
-    const stack = (x, cnt) => { let s = ''; for (let j = 0; j < cnt; j++) s += `<ellipse cx="${x}" cy="${124-j*3}" rx="6" ry="2.4" fill="#f0c040" stroke="#b88a10" stroke-width=".8"/>`; return s; };
+    const stack = (x, cnt) => { let s = ''; for (let j = 0; j < cnt; j++) s += `<ellipse cx="${x}" cy="${122 - j * 3}" rx="6" ry="2.4" fill="${SUN}" ${O(.8)}/>`; return s; };
     for (let i = 0; i < stacks; i++) {
-      const left = i % 2 === 0, idx = Math.floor(i / 2);
-      const x = left ? 10 + idx * 9 : 190 - idx * 9;
-      inner += stack(x, 3 + idx * 2 + (i % 3)) + `<circle class="glow" style="animation-delay:${(i*.4).toFixed(1)}s" cx="${x+3}" cy="${110-idx*6}" r="1.5" fill="#fff"/>`;
+      const left = i % 2 === 0, idx = Math.floor(i / 2), x = left ? 9 + idx * 9 : 191 - idx * 9;
+      inner += stack(x, 3 + idx * 2 + (i % 3)) + star4(x + 4, 106 - idx * 6, 2.2, WHITE);
     }
     return svgWrap(inner);
   }
 
   function templeSvg(n) {
-    let inner = SKY + SUN + `<rect x="0" y="126" width="200" height="24" fill="#6b6b3a"/>`;
+    let inner = SKY1930 + sun(172, 22) + cloud(40, 26, .8);
+    inner += `<path d="M -10,150 L -10,126 Q 50,122 100,126 T 210,126 L 210,150 Z" fill="${BROWN}" ${O()}/>`;
     const lv = Math.min(2 + Math.floor(n / 20), 5);
     let w = 150, y = 128;
     for (let i = 0; i < lv; i++) {
       y -= 16;
-      inner += `<rect x="${100-w/2}" y="${y}" width="${w}" height="16" fill="${i%2 ? '#b08a5a' : '#a67d4e'}"/><rect x="${100-w/2}" y="${y}" width="${w}" height="3" fill="#7a5528" opacity=".55"/>`;
-      for (const t of [100-w/2+8, 100+w/2-8]) inner += `<rect x="${t-1.5}" y="${y-8}" width="3" height="8" fill="#5a3a1a"/><polygon class="glow" style="animation-delay:${(i*.5).toFixed(1)}s" points="${t},${y-16} ${t-3.5},${y-7} ${t+3.5},${y-7}" fill="#ff9a2e"/>`;
+      inner += `<rect x="${100 - w / 2}" y="${y}" width="${w}" height="16" fill="${i % 2 ? SAND : CREAM}" ${O(1.3)}/><rect x="${100 - w / 2}" y="${y}" width="${w}" height="4" fill="${BROWN}" ${O(.8)}/>`;
+      for (const t of [100 - w / 2 + 8, 100 + w / 2 - 8]) inner += `<rect x="${t - 1.5}" y="${y - 8}" width="3" height="8" fill="${DARK}" ${O(.8)}/><path class="glow" style="animation-delay:${(i * .5).toFixed(1)}s" d="M ${t},${y - 16} Q ${t + 4},${y - 11} ${t + 2.5},${y - 7} L ${t - 2.5},${y - 7} Q ${t - 4},${y - 11} ${t},${y - 16} Z" fill="${SUN}" ${O(.9)}/>`;
       w -= 28;
     }
-    inner += `<rect x="90" y="${y-14}" width="20" height="14" fill="#8a5a2b"/><polygon points="85,${y-14} 100,${y-25} 115,${y-14}" fill="#6b3a18"/>`;
+    inner += `<rect x="90" y="${y - 14}" width="20" height="14" fill="${BROWN}" ${O(1.1)}/><polygon points="85,${y - 14} 100,${y - 25} 115,${y - 14}" fill="${RED}" ${O(1.1)}/>`;
     return svgWrap(inner);
   }
 
   function towerSvg(n) {
-    let inner = SKY + `<rect x="0" y="126" width="200" height="24" fill="#3a5a3a"/>`;
+    let inner = SKY1930 + `<rect x="0" y="0" width="200" height="150" fill="${SKYC}"/>` + cloud(40, 26, .8) + star4(172, 22, 5, SUN);
+    inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${GREEN}" ${O()}/>`;
     const floors = Math.min(2 + Math.floor(n / 10), 5);
     let y = 128;
     for (let i = 0; i < floors; i++) {
       y -= 18;
-      inner += `<rect x="78" y="${y}" width="44" height="18" fill="${i%2 ? '#6b5a8a' : '#5a4a78'}"/><rect x="${i%2 ? 88 : 100}" y="${y+5}" width="8" height="9" rx="4" fill="#ffd86b" class="glow" style="animation-delay:${(i*.3).toFixed(1)}s"/>`;
+      inner += `<rect x="78" y="${y}" width="44" height="18" fill="${i % 2 ? TEAL : '#4f857e'}" ${O(1.3)}/><rect x="${i % 2 ? 88 : 100}" y="${y + 4}" width="8" height="10" rx="4" fill="${SUN}" ${O(.9)}/>`;
     }
-    inner += `<ellipse cx="100" cy="${y}" rx="34" ry="5" fill="#4a3570"/><polygon points="74,${y} 100,${y-32} 126,${y}" fill="#3a2a5a"/><circle cx="100" cy="${y-32}" r="3" fill="#ffd86b" class="glow"/>`;
-    const stars = `<circle cx="100" cy="${y-22}" r="2.2" fill="#fff" class="glow"/><circle cx="100" cy="${y+24}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:.6s"/><circle cx="72" cy="${y+1}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:1.2s"/><circle cx="128" cy="${y+1}" r="1.8" fill="#ffe27a" class="glow" style="animation-delay:1.8s"/>`;
-    inner += spinAround(100, y+1, 7, stars);
+    inner += `<ellipse cx="100" cy="${y}" rx="36" ry="5" fill="${DARK}" ${O(1.2)}/><polygon points="72,${y} 100,${y - 34} 128,${y}" fill="${RED}" ${O(1.4)}/><circle cx="100" cy="${y - 34}" r="3" fill="${SUN}" ${O(.9)}/>`;
+    const stars = star4(100, y - 22, 3, WHITE) + star4(100, y + 26, 2.4, MUST) + star4(70, y + 2, 2.4, MUST) + star4(130, y + 2, 2.4, MUST);
+    inner += spinAround(100, y + 2, 7, stars);
     return svgWrap(inner);
   }
 
   function rocketSvg(n) {
-    let inner = SKY + `<circle cx="168" cy="24" r="10" fill="#e8e4d8"/><circle cx="164" cy="22" r="2.2" fill="#c9c4b4"/><circle cx="172" cy="28" r="1.6" fill="#c9c4b4"/>` + `<rect x="0" y="126" width="200" height="24" fill="#5a5a5a"/><rect x="0" y="126" width="200" height="3" fill="#7a7a7a"/>`;
+    let inner = SKY1930 + `<circle cx="168" cy="24" r="10" fill="${CREAM}" ${O(1.3)}/><circle cx="164" cy="22" r="2.2" fill="${SAND}"/><circle cx="172" cy="28" r="1.6" fill="${SAND}"/>` + cloud(40, 26, .8);
+    inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${DARK}" ${O()}/>`;
     const k = Math.min(1 + Math.floor(n / 10), 3);
     for (let i = 0; i < k; i++) {
       const x = 50 + i * 50, b = 124, h = 52 + (i === 0 ? 10 : 0);
-      inner += `<rect x="${x-17}" y="${b}" width="34" height="5" fill="#4a4a4a"/><rect x="${x+18}" y="${b-50}" width="4" height="50" fill="#8a8a8a"/><rect x="${x+12}" y="${b-42}" width="6" height="3" fill="#8a8a8a"/><rect x="${x+12}" y="${b-22}" width="6" height="3" fill="#8a8a8a"/>`;
-      inner += `<polygon class="flame" style="animation-delay:${(i*.1).toFixed(1)}s" points="${x-5},${b-4} ${x},${b+8} ${x+5},${b-4}" fill="#ff9a2e"/>`;
-      inner += `<polygon points="${x-9},${b-14} ${x-17},${b-3} ${x-9},${b-4}" fill="#d04a3a"/><polygon points="${x+9},${b-14} ${x+17},${b-3} ${x+9},${b-4}" fill="#d04a3a"/>`;
-      inner += `<path d="M ${x-9},${b-4} L ${x-9},${b-h+18} Q ${x},${b-h} ${x+9},${b-h+18} L ${x+9},${b-4} Z" fill="#f0ece4" stroke="#b8b0a0"/>`;
-      inner += `<path d="M ${x-9},${b-h+18} Q ${x},${b-h} ${x+9},${b-h+18} Z" fill="#d04a3a"/>`;
-      inner += `<circle cx="${x}" cy="${b-h+28}" r="4" fill="#7ac0e8" stroke="#5a7a8a"/>`;
+      inner += `<rect x="${x - 18}" y="${b}" width="36" height="5" fill="${DARK}" ${O(1)}/><rect x="${x + 18}" y="${b - 50}" width="4" height="50" fill="${INK}" ${O(.8)}/><line x1="${x + 12}" y1="${b - 42}" x2="${x + 22}" y2="${b - 42}" ${O(1)}/><line x1="${x + 12}" y1="${b - 22}" x2="${x + 22}" y2="${b - 22}" ${O(1)}/>`;
+      inner += `<polygon class="flame" style="animation-delay:${(i * .1).toFixed(1)}s" points="${x - 6},${b - 4} ${x},${b + 9} ${x + 6},${b - 4}" fill="${SUN}" ${O(.9)}/>`;
+      inner += `<polygon points="${x - 9},${b - 14} ${x - 18},${b - 3} ${x - 9},${b - 4}" fill="${RED}" ${O(1.1)}/><polygon points="${x + 9},${b - 14} ${x + 18},${b - 3} ${x + 9},${b - 4}" fill="${RED}" ${O(1.1)}/>`;
+      inner += `<path d="M ${x - 9},${b - 4} L ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} L ${x + 9},${b - 4} Z" fill="${WHITE}" ${O(1.4)}/>`;
+      inner += `<path d="M ${x - 9},${b - h + 18} Q ${x},${b - h} ${x + 9},${b - h + 18} Z" fill="${RED}" ${O(1.2)}/><circle cx="${x}" cy="${b - h + 28}" r="4.2" fill="${TEAL}" ${O(1)}/><circle cx="${x - 5}" cy="${b - 14}" r=".9" fill="${INK}"/><circle cx="${x + 5}" cy="${b - 14}" r=".9" fill="${INK}"/><circle cx="${x - 5}" cy="${b - 8}" r=".9" fill="${INK}"/><circle cx="${x + 5}" cy="${b - 8}" r=".9" fill="${INK}"/>`;
     }
     return svgWrap(inner);
   }
 
   function labSvg(n) {
-    let inner = `<rect width="200" height="150" fill="#2a3a4a"/>` + GROUND;
-    inner += `<rect x="30" y="50" width="140" height="4" fill="#8a5a2b"/>`;
-    ['#8fd48f','#e07070','#7ac0e8','#e2b53a','#b58ae0'].forEach((c, i) => { inner += `<rect x="${40+i*26}" y="${38+(i%2)*3}" width="10" height="${12+(i%2)*3}" rx="2" fill="${c}" opacity=".8"/>`; });
-    inner += `<rect x="20" y="112" width="160" height="6" fill="#8a5a2b"/><rect x="26" y="118" width="6" height="12" fill="#6b4824"/><rect x="168" y="118" width="6" height="12" fill="#6b4824"/>`;
-    const k = Math.min(2 + Math.floor(n / 5), 6), cols = ['#8fd48f','#e07070','#7ac0e8','#e2b53a','#b58ae0','#f0a0c0'];
+    let inner = `<rect width="200" height="150" fill="#dfe3d2"/>` + `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="${BROWN}" ${O()}/>`;
+    inner += `<rect x="30" y="48" width="140" height="4" fill="${BROWN}" ${O(1)}/>`;
+    [TEAL, ROSE, TEAL, MUST, '#8a6aa6'].forEach((c, i) => { inner += `<rect x="${40 + i * 26}" y="${36 + (i % 2) * 3}" width="10" height="${12 + (i % 2) * 3}" rx="3" fill="${c}" ${O(1)}/>`; });
+    inner += `<rect x="20" y="110" width="160" height="6" fill="${BROWN}" ${O(1.1)}/><rect x="26" y="116" width="6" height="12" fill="${DARK}" ${O(.9)}/><rect x="168" y="116" width="6" height="12" fill="${DARK}" ${O(.9)}/>`;
+    const k = Math.min(2 + Math.floor(n / 5), 6), cols = [TEAL, ROSE, TEAL, MUST, '#8a6aa6', '#c0607a'];
     for (let i = 0; i < k; i++) {
       const x = 40 + i * (120 / (k - 1)), c = cols[i];
-      inner += `<path d="M ${x-3},88 L ${x-3},100 L ${x-12},112 L ${x+12},112 L ${x+3},100 L ${x+3},88 Z" fill="#dfe8f0" opacity=".75"/>`;
-      inner += `<path d="M ${x-9},105 L ${x-12},112 L ${x+12},112 L ${x+9},105} Z" fill="${c}"/>`;
-      inner += `<circle class="bubble" style="animation-delay:${(i*.4).toFixed(1)}s" cx="${x}" cy="108" r="1.5" fill="${c}"/><circle class="bubble" style="animation-delay:${(i*.4+.7).toFixed(1)}s" cx="${x+2}" cy="109" r="1" fill="${c}"/>`;
+      inner += `<path d="M ${x - 3},86 L ${x - 3},98 L ${x - 12},110 L ${x + 12},110 L ${x + 3},98 L ${x + 3},86 Z" fill="${WHITE}" ${O(1.1)}/>`;
+      inner += `<path d="M ${x - 8.5},103 L ${x - 12},110 L ${x + 12},110 L ${x + 8.5},103 Z" fill="${c}" ${O(.9)}/>`;
+      inner += `<circle class="bubble" style="animation-delay:${(i * .4).toFixed(1)}s" cx="${x}" cy="107" r="1.5" fill="${WHITE}" ${O(.6)}/><circle class="bubble" style="animation-delay:${(i * .4 + .7).toFixed(1)}s" cx="${x + 2}" cy="108" r="1" fill="${WHITE}" ${O(.5)}/>`;
     }
-    inner += `<rect x="150" y="104" width="24" height="4" fill="#b55b8e"/><rect x="152" y="100" width="18" height="4" fill="#4b6fb5"/><rect x="151" y="96" width="20" height="4" fill="#5c9e4a"/>`;
+    inner += `<rect x="150" y="102" width="24" height="4" fill="${RED}" ${O(.8)}/><rect x="152" y="98" width="18" height="4" fill="${TEAL}" ${O(.8)}/><rect x="151" y="94" width="20" height="4" fill="${MUST}" ${O(.8)}/>`;
     return svgWrap(inner);
   }
 
   function portalSvg(n) {
     const k = Math.min(n, 10);
-    let inner = `<rect width="200" height="150" fill="#1a0a2a"/>` + `<rect x="0" y="126" width="200" height="24" fill="#2a1a3a"/>`;
-    inner += `<defs><radialGradient id="pg"><stop offset="0%" stop-color="#d8a8ff"/><stop offset="55%" stop-color="#6a2fbf"/><stop offset="100%" stop-color="#1a0a3a"/></radialGradient></defs>`;
-    inner += `<ellipse cx="100" cy="126" rx="48" ry="7" fill="#4a4a5a"/>`;
-    inner += `<ellipse class="pulse" cx="100" cy="82" rx="34" ry="46" fill="url(#pg)"/>`;
-    inner += `<ellipse class="pulse" style="animation-delay:.5s" cx="100" cy="82" rx="34" ry="46" fill="none" stroke="#9a6ad8" stroke-width="2"/>`;
-    inner += `<ellipse class="pulse" style="animation-delay:1s" cx="100" cy="82" rx="22" ry="32" fill="none" stroke="#e0c0ff" stroke-width="1.5"/>`;
-    for (let i = 0; i < 6; i++) inner += `<circle class="pulse" style="animation-delay:${(i*.3).toFixed(1)}s" cx="${(100+Math.cos(i)*28).toFixed(1)}" cy="${(82+Math.sin(i)*38).toFixed(1)}" r="2" fill="#e0c0ff"/>`;
+    let inner = `<rect width="200" height="150" fill="#3a2a4a"/>`;
+    inner += `<path d="M -10,150 L -10,124 Q 50,120 100,124 T 210,124 L 210,150 Z" fill="#2a1e38" ${O()}/>`;
+    inner += `<defs><radialGradient id="pg"><stop offset="0%" stop-color="${WHITE}"/><stop offset="55%" stop-color="#b8a0d8"/><stop offset="100%" stop-color="#4a3a6a"/></radialGradient></defs>`;
+    inner += `<ellipse cx="100" cy="124" rx="50" ry="7" fill="${SAND}" ${O(1.1)}/>`;
+    inner += `<ellipse class="pulse" cx="100" cy="80" rx="34" ry="46" fill="url(#pg)" ${O(1.6)}/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:.5s" cx="100" cy="80" rx="24" ry="34" fill="none" ${O(1.2)}/>`;
+    inner += `<ellipse class="pulse" style="animation-delay:1s" cx="100" cy="80" rx="14" ry="22" fill="none" ${O(1)}/>`;
+    inner += spinAround(100, 80, 8, star4(100, 36, 3, SUN) + star4(100, 124, 2.4, SUN) + star4(62, 80, 2.4, WHITE) + star4(138, 80, 3, WHITE));
     for (let i = 0; i < k; i++) {
-      const side = i % 2 === 0 ? -1 : 1, idx = Math.floor(i / 2);
-      const x = 100 + side * (50 + idx * 11);
-      inner += `<rect x="${x-3}" y="${114-idx*2}" width="6" height="${14+idx*2}" rx="1" fill="#5a5a6e"/><circle class="glow" style="animation-delay:${(i*.3).toFixed(1)}s" cx="${x}" cy="${119}" r="1.3" fill="#d8a8ff"/>`;
+      const side = i % 2 === 0 ? -1 : 1, idx = Math.floor(i / 2), x = 100 + side * (52 + idx * 11);
+      inner += `<rect x="${x - 3.5}" y="${112 - idx * 2}" width="7" height="${16 + idx * 2}" rx="1.5" fill="${SAND}" ${O(1)}/><circle class="glow" style="animation-delay:${(i * .3).toFixed(1)}s" cx="${x}" cy="${118}" r="1.4" fill="${SUN}"/>`;
     }
     return svgWrap(inner);
   }
 
   const gear = (x, y, r, rev) => {
-    const body = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#9a8a6a" stroke-width="5" stroke-dasharray="${(r*.6).toFixed(1)} ${(r*.4).toFixed(1)}"/><circle cx="${x}" cy="${y}" r="${(r*.55).toFixed(1)}" fill="#c9b88a" stroke="#8a6a2a"/>`;
+    const body = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="${(r * .6).toFixed(1)} ${(r * .4).toFixed(1)}"/><circle cx="${x}" cy="${y}" r="${(r * .55).toFixed(1)}" fill="${SAND}" ${O(1)}/>`;
     return spinAround(x, y, 8, body, rev);
   };
   function timeSvg(n) {
-    let inner = `<rect width="200" height="150" fill="#2a2a3a"/>` + `<rect x="0" y="126" width="200" height="24" fill="#3a3a4a"/>`;
-    inner += gear(38, 104, 20) + gear(162, 104, 20, true) + gear(38, 60, 12, true);
-    if (n >= 25) inner += gear(162, 60, 12);
-    if (n >= 100) inner += gear(100, 20, 10, true);
-    inner += `<circle cx="100" cy="82" r="38" fill="#f3e8c8" stroke="#8a6a2a" stroke-width="4"/>`;
+    let inner = `<rect width="200" height="150" fill="#d8c9a8"/>`;
+    inner += `<path d="M -10,150 L -10,128 Q 50,124 100,128 T 210,128 L 210,150 Z" fill="${BROWN}" ${O()}/>`;
+    inner += gear(36, 104, 20) + gear(164, 104, 20, true) + gear(36, 58, 12, true);
+    if (n >= 25) inner += gear(164, 58, 12);
+    if (n >= 100) inner += gear(100, 18, 10, true);
+    inner += `<circle cx="100" cy="82" r="38" fill="${CREAM}" ${O(2.2)}/><circle cx="100" cy="82" r="33" fill="none" ${O(.8)}/>`;
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6;
-      inner += `<line x1="${(100+Math.cos(a)*32).toFixed(1)}" y1="${(82+Math.sin(a)*32).toFixed(1)}" x2="${(100+Math.cos(a)*36).toFixed(1)}" y2="${(82+Math.sin(a)*36).toFixed(1)}" stroke="#5a4a2a" stroke-width="${i%3 ? 1 : 2}"/>`;
+      inner += `<line x1="${(100 + Math.cos(a) * 28).toFixed(1)}" y1="${(82 + Math.sin(a) * 28).toFixed(1)}" x2="${(100 + Math.cos(a) * 32).toFixed(1)}" y2="${(82 + Math.sin(a) * 32).toFixed(1)}" stroke="${INK}" stroke-width="${i % 3 ? 1 : 2}"/>`;
     }
-    const hour = `<line x1="100" y1="82" x2="100" y2="60" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/>`;
-    const minute = `<line x1="100" y1="82" x2="100" y2="50" stroke="#3a2a1a" stroke-width="2" stroke-linecap="round"/>`;
-    inner += spinAround(100, 82, 20, hour) + spinAround(100, 82, 5, minute) + `<circle cx="100" cy="82" r="3" fill="#3a2a1a"/>`;
-    inner += `<g><animateTransform attributeName="transform" type="rotate" values="-22 100 120;22 100 120;-22 100 120" dur="2s" repeatCount="indefinite"/><line x1="100" y1="120" x2="100" y2="140" stroke="#8a6a2a" stroke-width="2"/><circle cx="100" cy="142" r="4" fill="#d9a52a"/></g>`;
+    inner += spinAround(100, 82, 20, `<line x1="100" y1="82" x2="100" y2="62" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`) + spinAround(100, 82, 5, `<line x1="100" y1="82" x2="100" y2="52" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`) + `<circle cx="100" cy="82" r="3" fill="${RED}" ${O(.8)}/>`;
+    inner += `<g><animateTransform attributeName="transform" type="rotate" values="-22 100 120;22 100 120;-22 100 120" dur="2s" repeatCount="indefinite"/><line x1="100" y1="120" x2="100" y2="140" stroke="${INK}" stroke-width="2"/><circle cx="100" cy="142" r="4" fill="${SUN}" ${O(.9)}/></g>`;
     return svgWrap(inner);
   }
 
   function cosmicSvg(n) {
     const rnd = seeded(99);
-    let inner = `<rect width="200" height="150" fill="#0d0a2a"/>`;
-    for (let i = 0; i < 40; i++) inner += `<circle cx="${(rnd()*200).toFixed(0)}" cy="${(rnd()*150).toFixed(0)}" r="${(rnd()*.9+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(1)}"/>`;
-    inner += `<circle class="glow" cx="100" cy="80" r="26" fill="#ffcf5a" opacity=".2"/><circle class="glow" cx="100" cy="80" r="17" fill="#ffcf5a"/>`;
-    const orbits = Math.min(1 + Math.floor(n / 10), 4), cols = ['#7ac0e8','#e07070','#8fd48f','#e2b53a'];
+    let inner = `<rect width="200" height="150" fill="#2a2016"/>`;
+    for (let i = 0; i < 30; i++) inner += `<circle cx="${(rnd() * 200).toFixed(0)}" cy="${(rnd() * 150).toFixed(0)}" r="${(rnd() * .9 + .3).toFixed(1)}" fill="${CREAM}" opacity="${(rnd() * .6 + .3).toFixed(1)}"/>`;
+    let rays = '';
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; rays += `<line x1="${(100 + Math.cos(a) * 24).toFixed(1)}" y1="${(80 + Math.sin(a) * 24).toFixed(1)}" x2="${(100 + Math.cos(a) * (i % 2 ? 34 : 42)).toFixed(1)}" y2="${(80 + Math.sin(a) * (i % 2 ? 34 : 42)).toFixed(1)}" stroke="${SUN}" stroke-width="1.6" stroke-linecap="round"/>`; }
+    inner += rays + `<circle cx="100" cy="80" r="18" fill="${SUN}" ${O(1.6)}/><ellipse cx="94" cy="77" rx="1.3" ry="2" fill="${INK}"/><ellipse cx="106" cy="77" rx="1.3" ry="2" fill="${INK}"/><path d="M 94,85 Q 100,90 106,85" fill="none" ${O(1)}/>`;
+    const orbits = Math.min(1 + Math.floor(n / 10), 4), cols = [TEAL, ROSE, GREEN, MUST];
     for (let i = 0; i < orbits; i++) {
-      const r = 30 + i * 12;
-      inner += `<circle cx="100" cy="80" r="${r}" fill="none" stroke="#8a80c0" stroke-width="1" opacity=".4"/>`;
-      inner += spinAround(100, 80, 6 + i * 4, `<circle cx="${100+r}" cy="80" r="${3+i}" fill="${cols[i]}"/>${i===1 ? `<ellipse cx="${100+r}" cy="80" rx="8" ry="2" fill="none" stroke="${cols[i]}" stroke-width="1"/>` : ''}`);
+      const r = 36 + i * 13;
+      inner += `<circle cx="100" cy="80" r="${r}" fill="none" ${O(.6)} opacity=".5"/>`;
+      inner += spinAround(100, 80, 6 + i * 4, `<circle cx="${100 + r}" cy="80" r="${3.5 + i}" fill="${cols[i]}" ${O(1)}/>`);
     }
     return svgWrap(inner);
   }
 
   function quantumSvg(n) {
-    let inner = `<rect width="200" height="150" fill="#1a1a2e"/>` + `<rect x="0" y="126" width="200" height="24" fill="#2a2a3e"/>`;
-    inner += `<rect x="56" y="128" width="8" height="4" fill="#3a3a4a"/><rect x="136" y="128" width="8" height="4" fill="#3a3a4a"/>`;
-    inner += `<rect x="52" y="56" width="96" height="72" rx="6" fill="#5a5a6e"/><rect x="52" y="56" width="96" height="12" rx="4" fill="#3a3a4a"/>`;
-    inner += `<circle cx="64" cy="62" r="3" fill="#e07070" class="glow"/><circle cx="76" cy="62" r="3" fill="#8fd48f"/><rect x="120" y="59" width="20" height="5" rx="2.5" fill="#2a2a3a"/>`;
-    inner += `<rect x="64" y="74" width="72" height="42" rx="4" fill="#14142a" stroke="#8a8a9a" stroke-width="2"/>`;
+    let inner = `<rect width="200" height="150" fill="#cfd6d8"/>`;
+    inner += `<path d="M -10,150 L -10,126 Q 50,122 100,126 T 210,126 L 210,150 Z" fill="${DARK}" ${O()}/>`;
+    inner += `<rect x="56" y="128" width="8" height="4" fill="${INK}"/><rect x="136" y="128" width="8" height="4" fill="${INK}"/>`;
+    inner += `<rect x="52" y="54" width="96" height="74" rx="6" fill="${WHITE}" ${O(1.6)}/><rect x="52" y="54" width="96" height="13" rx="5" fill="${TEAL}" ${O(1.3)}/>`;
+    inner += `<circle cx="64" cy="60.5" r="3" fill="${RED}" ${O(.8)}/><circle cx="76" cy="60.5" r="3" fill="${CREAM}" ${O(.8)}/><rect x="118" y="58" width="22" height="5" rx="2.5" fill="${DARK}"/>`;
+    inner += `<rect x="64" y="74" width="72" height="42" rx="4" fill="${INK}" ${O(1.1)}/>`;
     const k = Math.min(3 + Math.floor(n / 10), 7);
-    for (let i = 0; i < k; i++) inner += `<circle class="blink" style="animation-delay:${(i*.25).toFixed(2)}s" cx="${(100+Math.cos(i*1.3)*16).toFixed(1)}" cy="${(95+Math.sin(i*2.1)*8).toFixed(1)}" r="10" fill="#c98a3e" opacity=".55"/>`;
-    inner += cookieAt(100, 95, 10);
-    for (let i = 0; i < 4; i++) inner += `<circle class="blink" style="animation-delay:${(i*.4+.2).toFixed(1)}s" cx="${[68,132,84,116][i]}" cy="${[44,46,40,42][i]}" r="1.5" fill="#8fd4ff"/>`;
-    inner += `<rect x="64" y="118" width="72" height="4" rx="2" fill="#9a9aaa"/>`;
+    for (let i = 0; i < k; i++) inner += `<g class="blink" style="animation-delay:${(i * .25).toFixed(2)}s" opacity=".55"><circle cx="${(100 + Math.cos(i * 1.3) * 16).toFixed(1)}" cy="${(95 + Math.sin(i * 2.1) * 8).toFixed(1)}" r="10" fill="#d9a65a" ${O(1.2)} stroke-dasharray="2 2"/></g>`;
+    inner += cookie1930(100, 95, 10);
+    for (let i = 0; i < 4; i++) inner += `<circle class="blink" style="animation-delay:${(i * .4 + .2).toFixed(1)}s" cx="${[68, 132, 84, 116][i]}" cy="${[44, 46, 40, 42][i]}" r="2.4" fill="${SUN}" ${O(.7)}/>`;
+    inner += `<rect x="64" y="118" width="72" height="4" rx="2" fill="${SAND}" ${O(.9)}/>`;
     return svgWrap(inner);
   }
 
